@@ -2540,31 +2540,6 @@ export function ChatWorkspace({
     [activeConversations, profile.uid],
   );
 
-  const activeAccent = useMemo(() => {
-    switch (settings.accentColor) {
-      case 'indigo':
-        return { main: '#4338ca', softBg: '#e0e7ff', softText: '#3730a3' };
-      case 'rose':
-        return { main: '#be123c', softBg: '#ffe4e6', softText: '#9f1239' };
-      case 'amber':
-        return { main: '#b45309', softBg: '#fef3c7', softText: '#92400e' };
-      case 'emerald':
-        return { main: '#047857', softBg: '#d1fae5', softText: '#065f46' };
-      default:
-        return { main: '#008069', softBg: '#d9fdd3', softText: '#008069' };
-    }
-  }, [settings.accentColor]);
-
-  const quickReplyMatches = useMemo(
-    () => matchQuickReplies(draft, settings.businessTools?.quickReplies || []),
-    [draft, settings.businessTools?.quickReplies],
-  );
-
-  const hasAnyLabeledChats = useMemo(
-    () => activeConversations.some((c) => (c.labelsByUser?.[profile.uid]?.length || 0) > 0),
-    [activeConversations, profile.uid],
-  );
-
   const selectedPresence = selectedPeerUid ? presenceMap[selectedPeerUid] : undefined;
   const typingPeers = selectedConvId
     ? (typingUsersByConv[selectedConvId] || []).filter((u) => u !== profile.uid)
@@ -5806,7 +5781,6 @@ export function ChatWorkspace({
             );
           }
         }}
-        onInquireCatalogItem={handleInquireCatalogItem}
         onInquireCatalogItem={handleInquireCatalogItem}
         onOpenChatInfo={
           selectedConv && selectedPeer?.uid === inspectedPeer?.uid
