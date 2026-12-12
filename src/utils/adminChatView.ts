@@ -181,3 +181,94 @@ export function resolveDefaultComposerSenderUid(
   }
   return item.participants[0]?.uid || adminUid;
 }
+
+export type AdminUserFilter =
+  | 'all'
+  | 'online'
+  | 'offline'
+  | 'accounts'
+  | 'guests'
+  | 'business'
+  | 'suspended';
+
+export interface AdminDirectoryUserLike {
+  uid: string;
+  nickname: string;
+  username?: string;
+  uniqueCode: string;
+  email: string;
+  isGuest?: boolean;
+  suspended?: boolean;
+  isOnline?: boolean;
+  businessProfile?: {
+    enabled?: boolean;
+    verified?: boolean;
+    businessName?: string;
+  };
+}
+
+export interface AdminUserCounts {
+  all: number;
+  online: number;
+  offline: number;
+  accounts: number;
+  guests: number;
+  business: number;
+  suspended: number;
+}
+
+export function computeAdminUserStats(users: AdminDirectoryUserLike[]): AdminUserCounts {
+  let online = 0;
+  let offline = 0;
+  let accounts = 0;
+  let guests = 0;
+  let business = 0;
+  let suspended = 0;
+
+  for (const u of users) {
+    if (u.isOnline) online += 1;
+    else offline += 1;
+    if (u.isGuest) guests += 1;
+    else accounts += 1;
+    if (u.businessProfile?.enabled) business += 1;
+    if (u.suspended) suspended += 1;
+  }
+
+  return {
+    all: users.length,
+    online,
+    offline,
+    accounts,
+    guests,
+    business,
+    suspended,
+  };
+}
+
+export function filterAdminUsers<T extends AdminDirectoryUserLike>(
+  users: T[],
+  filter: AdminUserFilter,
+  searchQuery: string,
+): T[] {
+  const q = (searchQuery || '').trim().toLowerCase();
+  const digits = q.replace(/\D/g, '');
+
+  return users.filter((u) => {
+    if (filter === 'online' && !u.isOnline) return false;
+    if (filter === 'offline' && u.isOnline) return false;
+    if (filter === 'accounts' && u.isGuest) return false;
+    if (filter === 'guests' && !u.isGuest) return false;
+    if (filter === 'business' && !u.businessProfile?.enabled) return false;
+    if (filter === 'suspended' && !u.suspended) return false;
+
+    if (!q) return true;
+    return (
+      Boolean(digits && u.uniqueCode.includes(digits)) ||
+      u.nickname.toLowerCase().includes(q) ||
+      (u.username || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.businessProfile?.businessName || '').toLowerCase().includes(q)
+    );
+  });
+}
+

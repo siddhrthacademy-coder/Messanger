@@ -3,7 +3,11 @@ import {
   classifyDirectoryQuery,
   strictSearchDirectoryEntries,
 } from '../utils/chatLogic';
-import { getActiveBearerToken } from './authSession';
+import {
+  getActiveBearerToken,
+  getCachedBearerTokenSync,
+  getTabClientId,
+} from './authSession';
 import type {
   AdminReport,
   AnnouncementBanner,
@@ -385,17 +389,39 @@ export async function markRelayConversationRead(conversationId: string): Promise
 }
 
 // Presence & Typing
-export async function sendPresenceHeartbeat(online = true): Promise<void> {
+export async function sendPresenceHeartbeat(
+  online = true,
+  opts?: { keepalive?: boolean },
+): Promise<void> {
   await authFetch('/api/presence/heartbeat', {
     method: 'POST',
-    body: JSON.stringify({ online }),
+    keepalive: Boolean(opts?.keepalive),
+    body: JSON.stringify({ online, tabId: getTabClientId() }),
   }).catch(() => {});
+}
+
+export function sendOfflinePresenceBeacon(): void {
+  const token = getCachedBearerTokenSync();
+  if (!token) return;
+  try {
+    void fetch('/api/presence/heartbeat', {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ online: false, tabId: getTabClientId() }),
+    }).catch(() => {});
+  } catch {
+    // Ignore unload errors
+  }
 }
 
 export async function sendTypingIndicator(conversationId: string, isTyping: boolean): Promise<void> {
   await authFetch('/api/presence/typing', {
     method: 'POST',
-    body: JSON.stringify({ conversationId, isTyping }),
+    body: JSON.stringify({ conversationId, isTyping, tabId: getTabClientId() }),
   }).catch(() => {});
 }
 
@@ -585,8 +611,12 @@ export async function submitReportApi(params: {
 export interface AdminOverviewData {
   stats: {
     totalUsers: number;
+    onlineUsers: number;
+    offlineUsers: number;
+    accountUsers: number;
     guestUsers: number;
     businessUsers: number;
+    suspendedUsers: number;
     totalConversations: number;
     totalGroups: number;
     totalMessages: number;
@@ -594,7 +624,7 @@ export interface AdminOverviewData {
     openReports: number;
     storedFiles: number;
   };
-  users: (UserProfile & { email: string })[];
+  users: (UserProfile & { email: string; isOnline?: boolean; lastSeen?: string | null })[];
   groups: Conversation[];
   statuses: StatusStory[];
   files: StoredFileRecord[];

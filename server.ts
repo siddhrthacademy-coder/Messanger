@@ -28,6 +28,15 @@ import {
   sanitizeBusinessAutomation,
   sanitizeBusinessProfile,
 } from './src/utils/businessLogic.ts';
+import {
+  isPresenceRecordOnline,
+  markPresenceTabOffline,
+  markPresenceTabOnline,
+  PRESENCE_TTL_MS,
+  resolveConversationForParticipant,
+  sweepExpiredPresenceMap,
+  type PresenceRecordLike,
+} from './src/utils/presenceLogic.ts';
 import type { BusinessAutomationSettings, BusinessProfile } from './src/types/chat.ts';
 
 const UPLOAD_DIR = path.resolve(process.cwd(), 'storage_uploads');
@@ -481,17 +490,12 @@ function persistRelayDb(): Promise<void> {
   return relayWriteQueue;
 }
 
-// Presence tracking (in-memory + lastSeen persisted to profile updatedAt / presence map)
-interface PresenceRecord {
-  online: boolean;
-  lastSeen: string;
-  typingIn?: string;
-  typingAt?: number;
-}
-const presenceMap = new Map<string, PresenceRecord>();
+// Presence tracking (in-memory with per-tab heartbeats and staleness TTL)
+const presenceMap = new Map<string, PresenceRecordLike>();
 
 // SSE Clients Map
 const sseClients = new Map<string, Set<express.Response>>();
+const sseClientTabs = new WeakMap<express.Response, string>();
 
 function emitToUsers(uids: Iterable<string>, event: string, payload: unknown): void {
   const unique = new Set(uids);
@@ -517,6 +521,20 @@ function emitBroadcast(event: string, payload: unknown): void {
         res.write(body);
       } catch {
         // Ignore
+      }
+    });
+  });
+}
+
+function emitPresenceToViewers(targetUid: string): void {
+  sseClients.forEach((clients, viewerUid) => {
+    const payload = filterPresenceForViewer(viewerUid, targetUid);
+    const body = `event: presence\ndata: ${JSON.stringify(payload)}\n\n`;
+    clients.forEach((res) => {
+      try {
+        res.write(body);
+      } catch {
+        // Ignore broken sockets; close listener handles cleanup
       }
     });
   });
@@ -981,13 +999,14 @@ function filterPresenceForViewer(viewerUid: string, targetUid: string) {
   const profile = relayDbState.profiles[targetUid];
   const raw = presenceMap.get(targetUid);
   const now = Date.now();
+  const isOnline = isPresenceRecordOnline(raw, now, PRESENCE_TTL_MS);
   const isTypingExpired = raw?.typingAt && now - raw.typingAt > 6000;
   const typingIn = raw?.typingIn && !isTypingExpired ? raw.typingIn : undefined;
 
   if (!profile) {
     return {
       uid: targetUid,
-      online: raw?.online ?? false,
+      online: isOnline,
       lastSeen: raw?.lastSeen ?? null,
       typingIn,
     };
@@ -1007,7 +1026,7 @@ function filterPresenceForViewer(viewerUid: string, targetUid: string) {
 
   return {
     uid: targetUid,
-    online: canSeeOnline ? Boolean(raw?.online) : false,
+    online: canSeeOnline ? isOnline : false,
     lastSeen: canSeeLastSeen ? raw?.lastSeen || profile.updatedAt : null,
     typingIn,
   };
@@ -1163,6 +1182,14 @@ async function startServer() {
 
   // Background cleanup every 60 seconds
   setInterval(runExpirationSweep, 60_000).unref();
+
+  // Sweep stale presence tabs behind proxies or abruptly closed tabs
+  setInterval(() => {
+    const expired = sweepExpiredPresenceMap(presenceMap, Date.now(), PRESENCE_TTL_MS);
+    expired.forEach(({ uid }) => {
+      emitPresenceToViewers(uid);
+    });
+  }, 15_000).unref();
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
@@ -2007,18 +2034,22 @@ async function startServer() {
     res.flushHeaders?.();
 
     const uid = authCtx.uid;
+    const tabId =
+      sanitizeText(req.query.tabId, 64) || `sse_${crypto.randomUUID().slice(0, 8)}`;
     let set = sseClients.get(uid);
     if (!set) {
       set = new Set();
       sseClients.set(uid, set);
     }
+    sseClientTabs.set(res, tabId);
     set.add(res);
 
-    const now = new Date().toISOString();
-    presenceMap.set(uid, { online: true, lastSeen: now });
-    emitBroadcast('presence', { uid, online: true, lastSeen: now });
+    const nowMs = Date.now();
+    const updated = markPresenceTabOnline(presenceMap.get(uid), tabId, nowMs, PRESENCE_TTL_MS);
+    presenceMap.set(uid, updated);
+    emitPresenceToViewers(uid);
 
-    res.write(`event: connected\ndata: ${JSON.stringify({ uid, ts: now })}\n\n`);
+    res.write(`event: connected\ndata: ${JSON.stringify({ uid, ts: updated.lastSeen })}\n\n`);
 
     const keepAlive = setInterval(() => {
       try {
@@ -2033,11 +2064,22 @@ async function startServer() {
       const clientSet = sseClients.get(uid);
       if (clientSet) {
         clientSet.delete(res);
+        const closedTabId = sseClientTabs.get(res) || tabId;
+        const tabStillHasSse = Array.from(clientSet).some(
+          (otherRes) => sseClientTabs.get(otherRes) === closedTabId,
+        );
         if (clientSet.size === 0) {
           sseClients.delete(uid);
-          const offAt = new Date().toISOString();
-          presenceMap.set(uid, { online: false, lastSeen: offAt });
-          emitBroadcast('presence', { uid, online: false, lastSeen: offAt });
+        }
+        if (!tabStillHasSse) {
+          const nextRec = markPresenceTabOffline(
+            presenceMap.get(uid),
+            closedTabId,
+            Date.now(),
+            PRESENCE_TTL_MS,
+          );
+          presenceMap.set(uid, nextRec);
+          emitPresenceToViewers(uid);
         }
       }
     });
@@ -2051,15 +2093,15 @@ async function startServer() {
       return;
     }
     const online = req.body?.online !== false;
-    const now = new Date().toISOString();
+    const tabId = sanitizeText(req.body?.tabId, 64) || 'default';
+    const nowMs = Date.now();
     const prev = presenceMap.get(authCtx.uid);
-    presenceMap.set(authCtx.uid, {
-      ...prev,
-      online,
-      lastSeen: now,
-    });
-    emitBroadcast('presence', { uid: authCtx.uid, online, lastSeen: now });
-    res.json({ ok: true });
+    const nextRec = online
+      ? markPresenceTabOnline(prev, tabId, nowMs, PRESENCE_TTL_MS)
+      : markPresenceTabOffline(prev, tabId, nowMs, PRESENCE_TTL_MS);
+    presenceMap.set(authCtx.uid, nextRec);
+    emitPresenceToViewers(authCtx.uid);
+    res.json({ ok: true, online: isPresenceRecordOnline(nextRec, nowMs, PRESENCE_TTL_MS) });
   });
 
   app.post('/api/presence/typing', async (req, res) => {
@@ -2070,23 +2112,31 @@ async function startServer() {
     }
     const conversationId = sanitizeText(req.body?.conversationId, 128);
     const isTyping = Boolean(req.body?.isTyping);
-    const conv = relayDbState.conversations[conversationId];
-    if (!conv || !conv.participantIds.includes(authCtx.uid)) {
+    const conv = resolveConversationForParticipant(
+      relayDbState.conversations,
+      conversationId,
+      authCtx.uid,
+    );
+    if (!conv) {
       res.json({ ok: true });
       return;
     }
 
-    const prev = presenceMap.get(authCtx.uid) || { online: true, lastSeen: new Date().toISOString() };
+    const nowMs = Date.now();
+    const tabId = sanitizeText(req.body?.tabId, 64) || 'default';
+    const prev = presenceMap.get(authCtx.uid);
+    const base = isTyping
+      ? markPresenceTabOnline(prev, tabId, nowMs, PRESENCE_TTL_MS)
+      : prev || { online: false, lastSeen: new Date(nowMs).toISOString() };
     presenceMap.set(authCtx.uid, {
-      ...prev,
-      online: true,
-      typingIn: isTyping ? conversationId : undefined,
-      typingAt: isTyping ? Date.now() : undefined,
+      ...base,
+      typingIn: isTyping ? conv.conversationId : undefined,
+      typingAt: isTyping ? nowMs : undefined,
     });
 
     const others = conv.participantIds.filter((id) => id !== authCtx.uid);
     emitToUsers(others, 'typing', {
-      conversationId,
+      conversationId: conv.conversationId,
       uid: authCtx.uid,
       isTyping,
     });
@@ -2514,8 +2564,12 @@ async function startServer() {
       res.status(401).json({ error: 'Authentication required' });
       return;
     }
-    const conv = relayDbState.conversations[req.params.id];
-    if (!conv || !conv.participantIds.includes(authCtx.uid)) {
+    const conv = resolveConversationForParticipant(
+      relayDbState.conversations,
+      req.params.id,
+      authCtx.uid,
+    );
+    if (!conv) {
       res.status(404).json({ error: 'Conversation not found' });
       return;
     }
@@ -2545,8 +2599,12 @@ async function startServer() {
       res.status(401).json({ error: 'Authentication required' });
       return;
     }
-    const conv = relayDbState.conversations[req.params.id];
-    if (!conv || !conv.participantIds.includes(authCtx.uid)) {
+    const conv = resolveConversationForParticipant(
+      relayDbState.conversations,
+      req.params.id,
+      authCtx.uid,
+    );
+    if (!conv) {
       res.status(404).json({ error: 'Conversation not found' });
       return;
     }
@@ -2778,8 +2836,12 @@ async function startServer() {
       res.status(401).json({ error: 'Authentication required' });
       return;
     }
-    const conv = relayDbState.conversations[req.params.id];
-    if (!conv || !conv.participantIds.includes(authCtx.uid)) {
+    const conv = resolveConversationForParticipant(
+      relayDbState.conversations,
+      req.params.id,
+      authCtx.uid,
+    );
+    if (!conv) {
       res.status(404).json({ error: 'Conversation not found' });
       return;
     }
@@ -2825,8 +2887,12 @@ async function startServer() {
       res.status(403).json({ error: 'Your account is suspended.' });
       return;
     }
-    const conv = relayDbState.conversations[req.params.id];
-    if (!conv || !conv.participantIds.includes(authCtx.uid)) {
+    const conv = resolveConversationForParticipant(
+      relayDbState.conversations,
+      req.params.id,
+      authCtx.uid,
+    );
+    if (!conv) {
       res.status(404).json({ error: 'Conversation not found' });
       return;
     }
@@ -3005,8 +3071,12 @@ async function startServer() {
       res.status(401).json({ error: 'Authentication required' });
       return;
     }
-    const conv = relayDbState.conversations[req.params.id];
-    if (!conv || !conv.participantIds.includes(authCtx.uid)) {
+    const conv = resolveConversationForParticipant(
+      relayDbState.conversations,
+      req.params.id,
+      authCtx.uid,
+    );
+    if (!conv) {
       res.status(404).json({ error: 'Conversation not found' });
       return;
     }
@@ -3096,8 +3166,12 @@ async function startServer() {
       res.status(401).json({ error: 'Authentication required' });
       return;
     }
-    const conv = relayDbState.conversations[req.params.id];
-    if (!conv || !conv.participantIds.includes(authCtx.uid)) {
+    const conv = resolveConversationForParticipant(
+      relayDbState.conversations,
+      req.params.id,
+      authCtx.uid,
+    );
+    if (!conv) {
       res.status(404).json({ error: 'Conversation not found' });
       return;
     }
@@ -3876,10 +3950,16 @@ async function startServer() {
   app.get('/api/admin/overview', async (req, res) => {
     const authCtx = await requireAdminAuth(req, res);
     if (!authCtx) return;
-    const users = Object.values(relayDbState.profiles).map((p) => ({
-      ...p,
-      email: relayDbState.privateUsers[p.uid]?.email || '',
-    }));
+    const now = Date.now();
+    const users = Object.values(relayDbState.profiles).map((p) => {
+      const pres = presenceMap.get(p.uid);
+      return {
+        ...p,
+        email: relayDbState.privateUsers[p.uid]?.email || '',
+        isOnline: isPresenceRecordOnline(pres, now, PRESENCE_TTL_MS),
+        lastSeen: pres?.lastSeen || p.updatedAt || null,
+      };
+    });
     const groups = Object.values(relayDbState.conversations).filter((c) => c.isGroup);
     const reports = Object.values(relayDbState.reports).sort((a, b) =>
       a.createdAt < b.createdAt ? 1 : -1,
@@ -3888,18 +3968,23 @@ async function startServer() {
       (sum, list) => sum + list.length,
       0,
     );
-    const now = Date.now();
     const statuses = Object.values(relayDbState.statuses)
       .filter((s) => Date.parse(s.expiresAt) > now)
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
     const { files } = readIndex();
     const sortedFiles = [...files].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 200);
+    const onlineUsers = users.filter((u) => u.isOnline).length;
+    const guestUsers = users.filter((u) => u.isGuest).length;
 
     res.json({
       stats: {
         totalUsers: users.length,
-        guestUsers: users.filter((u) => u.isGuest).length,
+        onlineUsers,
+        offlineUsers: users.length - onlineUsers,
+        accountUsers: users.length - guestUsers,
+        guestUsers,
         businessUsers: users.filter((u) => u.businessProfile?.enabled).length,
+        suspendedUsers: users.filter((u) => u.suspended).length,
         totalConversations: Object.keys(relayDbState.conversations).length,
         totalGroups: groups.length,
         totalMessages,
@@ -4558,6 +4643,15 @@ async function startServer() {
       fs.unlinkSync(filePath);
     }
     res.json({ deleted: true, id: fileId });
+  });
+
+  app.get('/google8b4b5e2da84a6f16.html', (_req, res) => {
+    const verificationFile = path.resolve(process.cwd(), 'public', 'google8b4b5e2da84a6f16.html');
+    if (fs.existsSync(verificationFile)) {
+      res.type('text/html; charset=utf-8').sendFile(verificationFile);
+      return;
+    }
+    res.type('text/html; charset=utf-8').send('google-site-verification: google8b4b5e2da84a6f16.html');
   });
 
   if (process.env.NODE_ENV !== 'production') {

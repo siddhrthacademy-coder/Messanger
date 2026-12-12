@@ -68,6 +68,7 @@ import { fetchRtcConfiguration } from '../services/webrtcIce';
 import { runAiAssist } from '../services/aiService';
 import {
   getActiveBearerToken,
+  getTabClientId,
   isUserAdmin,
 } from '../services/authSession';
 import {
@@ -109,6 +110,7 @@ import {
   respondRelayConversation,
   searchDirectoryUsers,
   sendFriendRequestApi,
+  sendOfflinePresenceBeacon,
   sendPresenceHeartbeat,
   sendRelayIceCandidate,
   sendRelayMessage,
@@ -470,6 +472,7 @@ export function ChatWorkspace({
   useEffect(() => {
     setMediaViewerMsgId(null);
     setAlbumGalleryMsgId(null);
+    setActionError(null);
   }, [selectedConvId]);
 
   const sidebarQueryClassified = useMemo(
@@ -616,9 +619,13 @@ export function ChatWorkspace({
 
     const connect = async () => {
       try {
-        const token = await getActiveBearerToken();
+        const token = await getActiveBearerToken(profile.uid);
         if (closed) return;
-        es = new EventSource(`/api/realtime/events?token=${encodeURIComponent(token)}`);
+        const tabId = getTabClientId();
+        es = new EventSource(
+          `/api/realtime/events?token=${encodeURIComponent(token)}&tabId=${encodeURIComponent(tabId)}`,
+        );
+        sendPresenceHeartbeat(true);
 
         es.addEventListener('presence', (ev) => {
           const payload = JSON.parse((ev as MessageEvent).data) as {
@@ -948,14 +955,73 @@ export function ChatWorkspace({
     };
 
     connect();
-    const hb = setInterval(() => sendPresenceHeartbeat(true), 30_000);
+    const hb = setInterval(() => {
+      sendPresenceHeartbeat(true);
+    }, 15_000);
+    const handleVisibilityPresence = () => {
+      if (document.visibilityState === 'visible') {
+        sendPresenceHeartbeat(true);
+      }
+    };
+    const handlePageExit = () => {
+      sendOfflinePresenceBeacon();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityPresence);
+    window.addEventListener('pagehide', handlePageExit);
+    window.addEventListener('beforeunload', handlePageExit);
     return () => {
       closed = true;
       clearInterval(hb);
+      document.removeEventListener('visibilitychange', handleVisibilityPresence);
+      window.removeEventListener('pagehide', handlePageExit);
+      window.removeEventListener('beforeunload', handlePageExit);
       es?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.uid, isDemoMode]);
+
+  // Keep presenceMap hydrated for newly discovered peers and refreshed periodically while visible
+  useEffect(() => {
+    if (isDemoMode) return;
+    const allPeerIds = Array.from(
+      new Set(
+        conversations.flatMap((c) => c.participantIds).filter((id) => id && id !== profile.uid),
+      ),
+    );
+    if (allPeerIds.length === 0) return;
+
+    const missingPeerIds = allPeerIds.filter((id) => !presenceMap[id]);
+    if (missingPeerIds.length > 0) {
+      fetchPresenceBatch(missingPeerIds)
+        .then((p) => {
+          if (p && Object.keys(p).length > 0) {
+            setPresenceMap((prev) => ({ ...prev, ...p }));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isDemoMode, conversations, profile.uid, presenceMap]);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const peerIds = Array.from(
+        new Set(
+          conversations.flatMap((c) => c.participantIds).filter((id) => id && id !== profile.uid),
+        ),
+      ).slice(0, 100);
+      if (peerIds.length === 0) return;
+      fetchPresenceBatch(peerIds)
+        .then((p) => {
+          if (p && Object.keys(p).length > 0) {
+            setPresenceMap((prev) => ({ ...prev, ...p }));
+          }
+        })
+        .catch(() => {});
+    }, 20_000);
+    return () => clearInterval(timer);
+  }, [isDemoMode, conversations, profile.uid]);
 
   // Fetch conversation messages when switching chats
   useEffect(() => {
@@ -981,7 +1047,41 @@ export function ChatWorkspace({
           );
         }
       })
-      .catch(() => {})
+      .catch(async (err) => {
+        if (cancelled) return;
+        const msg = err instanceof Error ? err.message : '';
+        if (/not found/i.test(msg)) {
+          const curConv = conversations.find((c) => c.conversationId === selectedConvId);
+          const peerUid = curConv && !curConv.isGroup
+            ? curConv.participantIds.find((id) => id !== profile.uid)
+            : '';
+          if (peerUid) {
+            try {
+              const recovered = await startRelayConversation(peerUid);
+              if (cancelled) return;
+              const recConv = recovered.conversation;
+              setPeerProfiles((prev) => mergePeerProfilesMap(prev, { [recovered.peer.uid]: recovered.peer }));
+              setConversations((prev) => {
+                const withoutStale = prev.filter(
+                  (c) =>
+                    c.conversationId !== selectedConvId &&
+                    c.conversationId !== recConv.conversationId,
+                );
+                return [recConv, ...withoutStale].sort((a, b) =>
+                  String(a.lastMessageAt || '') < String(b.lastMessageAt || '') ? 1 : -1,
+                );
+              });
+              if (recConv.conversationId !== selectedConvId) {
+                setSelectedConvId(recConv.conversationId);
+              }
+              return;
+            } catch {
+              // Fall through to show error if recovery also fails
+            }
+          }
+          setActionError(msg || 'Conversation not found');
+        }
+      })
       .finally(() => {
         if (!cancelled) setLoadingMessages(false);
       });
@@ -1804,13 +1904,57 @@ export function ChatWorkspace({
           .sort((a, b) => (String(a.lastMessageAt || '') < String(b.lastMessageAt || '') ? 1 : -1)),
       );
     } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Failed to send message.';
+      if (/not found/i.test(errMsg) && !selectedConv.isGroup && selectedPeerUid) {
+        try {
+          const recovered = await startRelayConversation(selectedPeerUid);
+          const targetConvId = recovered.conversation.conversationId;
+          const retryRes = await sendRelayMessage(targetConvId, {
+            type: 'text',
+            text,
+            clientMsgId: tempId,
+            ...replyMeta,
+          });
+          const confirmed: ChatMessage = { ...retryRes.message, localStatus: undefined };
+          setPeerProfiles((prev) =>
+            mergePeerProfilesMap(prev, { [recovered.peer.uid]: recovered.peer }),
+          );
+          setMessagesByConv((prev) => {
+            const cleanedOld = (prev[convId] || []).filter((m) => m.id !== tempId);
+            const targetList = prev[targetConvId] || [];
+            const nextTargetList = targetList.some((m) => m.id === confirmed.id)
+              ? targetList.map((m) => (m.id === confirmed.id ? confirmed : m))
+              : [...targetList.filter((m) => m.id !== tempId), confirmed];
+            return {
+              ...prev,
+              ...(convId !== targetConvId ? { [convId]: cleanedOld } : {}),
+              [targetConvId]: nextTargetList,
+            };
+          });
+          setConversations((prev) => {
+            const others = prev.filter(
+              (c) => c.conversationId !== convId && c.conversationId !== targetConvId,
+            );
+            return [retryRes.conversation, ...others].sort((a, b) =>
+              String(a.lastMessageAt || '') < String(b.lastMessageAt || '') ? 1 : -1,
+            );
+          });
+          if (targetConvId !== convId) {
+            setSelectedConvId(targetConvId);
+          }
+          setActionError(null);
+          return;
+        } catch {
+          // Fall back to marking failed below
+        }
+      }
       setMessagesByConv((prev) => ({
         ...prev,
         [convId]: (prev[convId] || []).map((m) =>
           m.id === tempId ? { ...m, localStatus: 'failed' } : m,
         ),
       }));
-      setActionError(err instanceof Error ? err.message : 'Failed to send message.');
+      setActionError(errMsg);
     }
   };
 

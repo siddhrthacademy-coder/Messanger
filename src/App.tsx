@@ -20,11 +20,14 @@ import {
 import {
   ADMIN_OWNER_EMAIL,
   createGuestSession,
+  getTabSessionOwner,
   loadEmailSession,
   loadGuestSession,
   refreshEmailFallbackSession,
+  setCachedSupabaseToken,
   setEmailSession,
   setGuestSession,
+  setTabSessionOwner,
   signInEmailFallback,
   signUpEmailFallback,
   type EmailSessionState,
@@ -32,6 +35,7 @@ import {
 import { completeOnboardingProfile, fetchUserProfile } from './services/chatSupabase';
 import {
   fetchRelayBootstrap,
+  sendPresenceHeartbeat,
   syncProfileToDirectory,
 } from './services/relayApi';
 import type { RelayBootstrapData } from './services/relayApi';
@@ -138,16 +142,23 @@ function RelayAppContent() {
       }
     };
 
-    const hydrateFromUser = async (user: User | null) => {
+    const hydrateFromUser = async (user: User | null, fromAuthEvent = false) => {
       if (!active) return;
-      setSupabaseUser(user);
       setSplashProgress(28);
       setSplashStage('Checking your session...');
       const existingGuest = loadGuestSession();
       const existingEmail = loadEmailSession();
+      const tabOwner = getTabSessionOwner();
 
-      if (!user) {
-        if (existingEmail) {
+      // Never let a cross-tab Supabase session change overwrite an active Guest or Email tab session
+      if (
+        (tabOwner?.mode === 'guest' && existingGuest) ||
+        (tabOwner?.mode === 'email' && existingEmail) ||
+        (!user && (existingGuest || existingEmail)) ||
+        (fromAuthEvent && (existingGuest || existingEmail))
+      ) {
+        setSupabaseUser(null);
+        if (existingEmail && tabOwner?.mode !== 'guest') {
           setSplashProgress(42);
           setSplashStage('Signing into your email account...');
           const refreshed = await refreshEmailFallbackSession().catch(() => null);
@@ -184,9 +195,35 @@ function RelayAppContent() {
         return;
       }
 
-      // Authenticated Supabase user takes precedence over fallback sessions
+      setSupabaseUser(user);
+
+      if (!user) {
+        if (tabOwner?.mode === 'supabase') {
+          setTabSessionOwner(null);
+        }
+        setCachedSupabaseToken('', '');
+        setProfile(null);
+        setGuestEmail(null);
+        setEmailSessionState(null);
+        setInitialBootstrap(null);
+        if (active) {
+          setLoadingProfile(false);
+          setAuthReady(true);
+        }
+        return;
+      }
+
+      // Authenticated Supabase user in a clean tab
       setGuestSession(null);
       setEmailSession(null);
+      setTabSessionOwner({ mode: 'supabase', uid: user.id });
+      if (supabase) {
+        supabase.auth.getSession().then(({ data }) => {
+          if (data.session?.access_token && data.session.user?.id === user.id) {
+            setCachedSupabaseToken(user.id, data.session.access_token);
+          }
+        });
+      }
       setGuestEmail(null);
       setEmailSessionState(null);
       setLoadingProfile(true);
@@ -247,13 +284,24 @@ function RelayAppContent() {
     }
 
     supabase.auth.getSession().then(({ data }) => {
-      hydrateFromUser(data.session?.user ?? null);
+      hydrateFromUser(data.session?.user ?? null, false);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      hydrateFromUser(session?.user ?? null);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextUser = session?.user ?? null;
+      const curOwner = getTabSessionOwner();
+      // Ignore cross-tab Supabase broadcasts when this tab owns a different active session
+      if (curOwner && (curOwner.mode === 'guest' || curOwner.mode === 'email')) {
+        return;
+      }
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
+        if (session?.access_token && nextUser?.id) {
+          setCachedSupabaseToken(nextUser.id, session.access_token);
+        }
+        hydrateFromUser(nextUser, true);
+      }
     });
 
     return () => {
@@ -383,14 +431,18 @@ function RelayAppContent() {
       window.location.href = '/';
       return;
     }
+    const wasSupabase = getTabSessionOwner()?.mode === 'supabase' || Boolean(supabaseUser);
+    await sendPresenceHeartbeat(false).catch(() => {});
     setGuestSession(null);
     setEmailSession(null);
+    setTabSessionOwner(null);
+    setCachedSupabaseToken('', '');
     setGuestEmail(null);
     setEmailSessionState(null);
     setAutoOpenAdminPanel(false);
     setInitialBootstrap(null);
     setSettings(DEFAULT_USER_SETTINGS);
-    if (supabase) {
+    if (supabase && wasSupabase) {
       await supabase.auth.signOut().catch(() => {});
     }
     setSupabaseUser(null);

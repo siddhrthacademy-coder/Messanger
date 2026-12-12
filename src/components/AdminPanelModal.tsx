@@ -50,11 +50,14 @@ import {
 } from '../services/relayApi';
 import type { ChatMessage, UserProfile } from '../types/chat';
 import {
+  computeAdminUserStats,
+  filterAdminUsers,
   filterConversationsForPerspective,
   resolveActivePerspectiveUid,
   resolveAdminBubblePerspective,
   resolveAdminConversationHeader,
   resolveDefaultComposerSenderUid,
+  type AdminUserFilter,
 } from '../utils/adminChatView';
 import {
   formatBytes,
@@ -86,7 +89,6 @@ type AdminTab =
   | 'reports'
   | 'groups'
   | 'announcements';
-type AdminUserFilter = 'all' | 'accounts' | 'guests' | 'business' | 'suspended';
 type AdminConvFilter = 'all' | 'direct' | 'groups' | 'business';
 
 function formatAdminTime(ts: unknown): string {
@@ -168,23 +170,32 @@ export function AdminPanelModal({
   const timelineEndRef = useRef<HTMLDivElement | null>(null);
   const composerInputRef = useRef<HTMLInputElement | null>(null);
 
-  const loadOverview = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchAdminOverview();
-      setData(res);
-      setRecipientUid((prev) => {
-        if (prev && res.users.some((u) => u.uid === prev)) return prev;
-        const firstOther = res.users.find((u) => u.uid !== currentUid);
-        return firstOther?.uid || res.users[0]?.uid || '';
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load admin console.');
-    } finally {
-      setLoading(false);
-    }
-  }, [currentUid]);
+  const loadOverview = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (!opts?.silent) {
+        setLoading(true);
+        setError(null);
+      }
+      try {
+        const res = await fetchAdminOverview();
+        setData(res);
+        setRecipientUid((prev) => {
+          if (prev && res.users.some((u) => u.uid === prev)) return prev;
+          const firstOther = res.users.find((u) => u.uid !== currentUid);
+          return firstOther?.uid || res.users[0]?.uid || '';
+        });
+      } catch (err) {
+        if (!opts?.silent) {
+          setError(err instanceof Error ? err.message : 'Unable to load admin console.');
+        }
+      } finally {
+        if (!opts?.silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [currentUid],
+  );
 
   const loadConversations = useCallback(async (targetUid?: string) => {
     setLoadingConvs(true);
@@ -251,6 +262,22 @@ export function AdminPanelModal({
   }, [open, currentUid, loadOverview]);
 
   useEffect(() => {
+    if (!open) return;
+    const settleTimer = setTimeout(() => {
+      loadOverview({ silent: true }).catch(() => {});
+    }, 1200);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadOverview({ silent: true }).catch(() => {});
+      }
+    }, 12_000);
+    return () => {
+      clearTimeout(settleTimer);
+      clearInterval(timer);
+    };
+  }, [open, loadOverview]);
+
+  useEffect(() => {
     if (!open || tab !== 'chats') return;
     loadConversations(perspectiveUid || undefined);
   }, [open, tab, perspectiveUid, loadConversations]);
@@ -311,34 +338,15 @@ export function AdminPanelModal({
     return map;
   }, [data?.users]);
 
-  const userCounts = useMemo(() => {
-    const list = data?.users || [];
-    return {
-      all: list.length,
-      accounts: list.filter((u) => !u.isGuest).length,
-      guests: list.filter((u) => u.isGuest).length,
-      business: list.filter((u) => u.businessProfile?.enabled).length,
-      suspended: list.filter((u) => u.suspended).length,
-    };
-  }, [data?.users]);
+  const userCounts = useMemo(
+    () => computeAdminUserStats(data?.users || []),
+    [data?.users],
+  );
 
-  const filteredUsers = (data?.users || []).filter((u) => {
-    if (userFilter === 'accounts' && u.isGuest) return false;
-    if (userFilter === 'guests' && !u.isGuest) return false;
-    if (userFilter === 'business' && !u.businessProfile?.enabled) return false;
-    if (userFilter === 'suspended' && !u.suspended) return false;
-
-    const q = searchCode.trim().toLowerCase();
-    if (!q) return true;
-    const digits = q.replace(/\D/g, '');
-    return (
-      (digits && u.uniqueCode.includes(digits)) ||
-      u.nickname.toLowerCase().includes(q) ||
-      (u.username || '').toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q) ||
-      (u.businessProfile?.businessName || '').toLowerCase().includes(q)
-    );
-  });
+  const filteredUsers = useMemo(
+    () => filterAdminUsers(data?.users || [], userFilter, searchCode),
+    [data?.users, userFilter, searchCode],
+  );
 
   const filteredConversations = useMemo(() => {
     const base = filterConversationsForPerspective(adminConversations, perspectiveUid, convSearch);
@@ -384,6 +392,12 @@ export function AdminPanelModal({
   }, [convMessages, convPeers]);
 
   if (!open) return null;
+
+  const selectUserCategory = (filter: AdminUserFilter) => {
+    setUserFilter(filter);
+    setTab('users');
+    setError(null);
+  };
 
   const handleOpenUserChats = async (uid: string) => {
     setPerspectiveUid(uid);
@@ -681,44 +695,160 @@ export function AdminPanelModal({
             </div>
 
             {data && (
-              <div className="grid shrink-0 grid-cols-2 gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 sm:grid-cols-3 lg:grid-cols-6 sm:px-6 dark:border-slate-800 dark:bg-slate-950">
-                <div>
-                  <p className="text-[11px] text-slate-500">Total Users</p>
-                  <p className="font-mono text-lg font-bold tabular-nums">{data.stats.totalUsers}</p>
-                  <p className="text-[10px] text-slate-400 tabular-nums">
-                    {data.stats.guestUsers} guests
+              <div className="grid shrink-0 grid-cols-2 gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3 sm:grid-cols-4 lg:grid-cols-8 sm:px-6 dark:border-slate-800 dark:bg-slate-950">
+                <button
+                  type="button"
+                  onClick={() => selectUserCategory('all')}
+                  aria-pressed={tab === 'users' && userFilter === 'all'}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'users' && userFilter === 'all'
+                      ? 'border-[#008069] bg-emerald-50/70 dark:border-[#25d366] dark:bg-emerald-950/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-slate-500">All Users</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    {userCounts.all}
                   </p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-500">Business Accounts</p>
-                  <p className="font-mono text-lg font-bold text-[#008069] tabular-nums dark:text-[#25d366]">
-                    {data.stats.businessUsers}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectUserCategory('online')}
+                  aria-pressed={tab === 'users' && userFilter === 'online'}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'users' && userFilter === 'online'
+                      ? 'border-[#008069] bg-emerald-50/80 dark:border-[#25d366] dark:bg-emerald-950/35'
+                      : 'border-slate-200 bg-white hover:border-emerald-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                    <span className="h-2 w-2 rounded-full bg-[#25d366]" />
+                    <span>Online</span>
                   </p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-500">Chats / Groups</p>
-                  <p className="font-mono text-lg font-bold tabular-nums">
+                  <p className="font-mono text-lg font-bold tabular-nums text-[#008069] dark:text-[#25d366]">
+                    {userCounts.online}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectUserCategory('offline')}
+                  aria-pressed={tab === 'users' && userFilter === 'offline'}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'users' && userFilter === 'offline'
+                      ? 'border-[#008069] bg-emerald-50/70 dark:border-[#25d366] dark:bg-emerald-950/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                    <span className="h-2 w-2 rounded-full bg-slate-400" />
+                    <span>Offline</span>
+                  </p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-slate-700 dark:text-slate-200">
+                    {userCounts.offline}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectUserCategory('guests')}
+                  aria-pressed={tab === 'users' && userFilter === 'guests'}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'users' && userFilter === 'guests'
+                      ? 'border-[#008069] bg-emerald-50/70 dark:border-[#25d366] dark:bg-emerald-950/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-slate-500">Guests</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    {userCounts.guests}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectUserCategory('accounts')}
+                  aria-pressed={tab === 'users' && userFilter === 'accounts'}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'users' && userFilter === 'accounts'
+                      ? 'border-[#008069] bg-emerald-50/70 dark:border-[#25d366] dark:bg-emerald-950/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-slate-500">Accounts</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    {userCounts.accounts}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectUserCategory('business')}
+                  aria-pressed={tab === 'users' && userFilter === 'business'}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'users' && userFilter === 'business'
+                      ? 'border-[#008069] bg-emerald-50/70 dark:border-[#25d366] dark:bg-emerald-950/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-slate-500">Business</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-[#008069] dark:text-[#25d366]">
+                    {userCounts.business}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('chats');
+                    setError(null);
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'chats'
+                      ? 'border-[#008069] bg-emerald-50/70 dark:border-[#25d366] dark:bg-emerald-950/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-slate-500">Chats / Groups</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
                     {data.stats.totalConversations} / {data.stats.totalGroups}
                   </p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-500">Messages</p>
-                  <p className="font-mono text-lg font-bold tabular-nums">{data.stats.totalMessages}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-500">Active Statuses</p>
-                  <p className="font-mono text-lg font-bold tabular-nums">{data.stats.activeStatuses}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-500">Vault / Reports</p>
-                  <p className="font-mono text-lg font-bold tabular-nums">
-                    <span>{data.stats.storedFiles}</span>
-                    <span className="mx-1 text-slate-300 dark:text-slate-700">/</span>
-                    <span className={data.stats.openReports > 0 ? 'text-rose-600' : ''}>
-                      {data.stats.openReports}
-                    </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (userCounts.suspended > 0) {
+                      selectUserCategory('suspended');
+                    } else {
+                      setTab(data.stats.openReports > 0 ? 'reports' : 'statuses');
+                      setError(null);
+                    }
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-left transition-colors ${
+                    tab === 'users' && userFilter === 'suspended'
+                      ? 'border-rose-500 bg-rose-50/70 dark:border-rose-500 dark:bg-rose-950/30'
+                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-slate-500">
+                    {userCounts.suspended > 0 ? 'Suspended' : 'Msgs / Reports'}
                   </p>
-                </div>
+                  <p className="font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    {userCounts.suspended > 0 ? (
+                      <span className="text-rose-600">{userCounts.suspended}</span>
+                    ) : (
+                      <>
+                        <span>{data.stats.totalMessages}</span>
+                        <span className="mx-1 text-slate-300 dark:text-slate-700">/</span>
+                        <span className={data.stats.openReports > 0 ? 'text-rose-600' : ''}>
+                          {data.stats.openReports}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </button>
               </div>
             )}
 
@@ -805,6 +935,8 @@ export function AdminPanelModal({
                       {(
                         [
                           { id: 'all', label: `All (${userCounts.all})` },
+                          { id: 'online', label: `Online (${userCounts.online})` },
+                          { id: 'offline', label: `Offline (${userCounts.offline})` },
                           { id: 'accounts', label: `Accounts (${userCounts.accounts})` },
                           { id: 'guests', label: `Guests (${userCounts.guests})` },
                           { id: 'business', label: `Business (${userCounts.business})` },
@@ -815,13 +947,27 @@ export function AdminPanelModal({
                           key={chip.id}
                           type="button"
                           onClick={() => setUserFilter(chip.id)}
-                          className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
                             userFilter === chip.id
                               ? 'bg-[#008069] text-white'
                               : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
                           }`}
                         >
-                          {chip.label}
+                          {chip.id === 'online' && (
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                userFilter === 'online' ? 'bg-white' : 'bg-[#25d366]'
+                              }`}
+                            />
+                          )}
+                          {chip.id === 'offline' && (
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                userFilter === 'offline' ? 'bg-white/80' : 'bg-slate-400'
+                              }`}
+                            />
+                          )}
+                          <span>{chip.label}</span>
                         </button>
                       ))}
                     </div>
@@ -994,12 +1140,40 @@ export function AdminPanelModal({
                             className="flex flex-wrap items-center justify-between gap-3 p-3.5"
                           >
                             <div className="flex min-w-0 flex-1 items-center gap-3">
-                              <Avatar src={u.avatarUrl} name={u.nickname} size="sm" />
+                              <div className="relative shrink-0">
+                                <Avatar src={u.avatarUrl} name={u.nickname} size="sm" />
+                                <span
+                                  title={u.isOnline ? 'Online' : 'Offline'}
+                                  className={`absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-[#111b21] ${
+                                    u.isOnline ? 'bg-[#25d366]' : 'bg-slate-400'
+                                  }`}
+                                />
+                              </div>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                                     {u.nickname}
                                   </p>
+                                  <span
+                                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                      u.isOnline
+                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                        : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`h-1.5 w-1.5 rounded-full ${
+                                        u.isOnline ? 'bg-[#25d366]' : 'bg-slate-400'
+                                      }`}
+                                    />
+                                    <span>
+                                      {u.isOnline
+                                        ? 'Online'
+                                        : u.lastSeen
+                                          ? `Offline · ${formatAdminTime(u.lastSeen)}`
+                                          : 'Offline'}
+                                    </span>
+                                  </span>
                                   {u.username && (
                                     <span className="font-mono text-[11px] font-medium text-[#008069] dark:text-[#25d366]">
                                       @{u.username}

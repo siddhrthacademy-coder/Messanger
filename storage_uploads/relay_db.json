@@ -54,33 +54,33 @@
       },
       "activeSessions": [
         {
+          "id": "6114bcbf-ac6f-402a-afa0-211aa2fe260b",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-12T09:25:41.938Z"
+        },
+        {
+          "id": "89b6f309-c3ff-404c-a232-303906140007",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-12T09:24:05.958Z"
+        },
+        {
+          "id": "cce72d50-45f9-4c03-9c3c-b83ab5be266b",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-12T09:22:27.691Z"
+        },
+        {
+          "id": "9559a7b3-f927-4fc9-a4ef-d8b8f3bb19a1",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-12T09:20:45.544Z"
+        },
+        {
           "id": "43a6a7e2-956c-4721-802e-9f24098b5288",
           "label": "Admin Email Session",
           "lastActiveAt": "2026-12-12T08:43:02.580Z"
-        },
-        {
-          "id": "a7f242bb-1fb8-448c-8545-6f60d017f626",
-          "label": "Admin Email Session",
-          "lastActiveAt": "2026-12-11T14:14:22.908Z"
-        },
-        {
-          "id": "46dd6d95-8942-43fd-b661-377da3e46ad8",
-          "label": "Admin Email Session",
-          "lastActiveAt": "2026-12-11T14:13:31.900Z"
-        },
-        {
-          "id": "56b786d1-9a29-4b17-b7e5-f79a348d0fe5",
-          "label": "Admin Email Session",
-          "lastActiveAt": "2026-12-11T13:20:28.007Z"
-        },
-        {
-          "id": "70feacf3-06a0-4065-ab53-908b2e06c5af",
-          "label": "Admin Email Session",
-          "lastActiveAt": "2026-12-11T13:19:58.349Z"
         }
       ],
       "createdAt": "2026-12-09T13:13:57.468Z",
-      "updatedAt": "2026-12-12T08:43:02.580Z"
+      "updatedAt": "2026-12-12T09:25:41.938Z"
     }
   },
   "codeDirectory": {

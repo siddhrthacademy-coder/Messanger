@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  computeAdminUserStats,
+  filterAdminUsers,
   filterConversationsForPerspective,
   resolveActivePerspectiveUid,
   resolveAdminBubblePerspective,
   resolveAdminConversationHeader,
   resolveDefaultComposerSenderUid,
   type AdminConversationViewItem,
+  type AdminDirectoryUserLike,
 } from './adminChatView';
 import type { ChatMessage } from '../types/chat';
 
@@ -151,3 +154,63 @@ test('resolveDefaultComposerSenderUid and resolveActivePerspectiveUid pick valid
     'u1',
   );
 });
+
+test('computeAdminUserStats and filterAdminUsers accurately split online, offline, guest, business, and suspended users', () => {
+  const users: AdminDirectoryUserLike[] = [
+    {
+      uid: 'u1',
+      nickname: 'Siddharth',
+      username: 'admin',
+      uniqueCode: '0000000001',
+      email: 'admin@example.com',
+      isGuest: false,
+      isOnline: true,
+    },
+    {
+      uid: 'u2',
+      nickname: 'Nice Guest',
+      uniqueCode: '2901714579',
+      email: 'nice@guest.local',
+      isGuest: true,
+      isOnline: false,
+    },
+    {
+      uid: 'u3',
+      nickname: 'Relay Mart',
+      uniqueCode: '9919611238',
+      email: 'shop@relay.app',
+      isGuest: false,
+      isOnline: true,
+      businessProfile: { enabled: true, verified: true, businessName: 'Relay Mart' },
+    },
+    {
+      uid: 'u4',
+      nickname: 'Blocked User',
+      uniqueCode: '4444444444',
+      email: 'bad@user.app',
+      isGuest: true,
+      isOnline: false,
+      suspended: true,
+    },
+  ];
+
+  const stats = computeAdminUserStats(users);
+  assert.deepEqual(stats, {
+    all: 4,
+    online: 2,
+    offline: 2,
+    accounts: 2,
+    guests: 2,
+    business: 1,
+    suspended: 1,
+  });
+
+  assert.deepEqual(filterAdminUsers(users, 'online', '').map((u) => u.uid), ['u1', 'u3']);
+  assert.deepEqual(filterAdminUsers(users, 'offline', '').map((u) => u.uid), ['u2', 'u4']);
+  assert.deepEqual(filterAdminUsers(users, 'guests', '').map((u) => u.uid), ['u2', 'u4']);
+  assert.deepEqual(filterAdminUsers(users, 'accounts', '').map((u) => u.uid), ['u1', 'u3']);
+  assert.deepEqual(filterAdminUsers(users, 'business', '').map((u) => u.uid), ['u3']);
+  assert.deepEqual(filterAdminUsers(users, 'suspended', '').map((u) => u.uid), ['u4']);
+  assert.deepEqual(filterAdminUsers(users, 'offline', 'nice').map((u) => u.uid), ['u2']);
+});
+
