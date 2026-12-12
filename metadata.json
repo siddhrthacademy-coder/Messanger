@@ -1,0 +1,6 @@
+{
+  "name": "Relay — Real-Time Chat & Calls",
+  "description": "Real-time chat platform with Google Sign-In, 10-digit unique code discovery, public/private chat requests, rich text formatting, universal file storage, and WebRTC audio/video calling.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

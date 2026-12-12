@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.playwright-cli
+.aistudio
+storage_uploads
+.env
+.env.*
+!.env.example

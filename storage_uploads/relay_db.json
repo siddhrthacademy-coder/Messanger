@@ -1,0 +1,476 @@
+{
+  "profiles": {
+    "adm_33f838c3a1f44d3c89": {
+      "uid": "adm_33f838c3a1f44d3c89",
+      "nickname": "Siddharth Academy",
+      "avatarUrl": "/api/storage/file/c5e79ffc-7841-451a-ba77-0b5e590bb179",
+      "uniqueCode": "0570100020",
+      "privacy": "public",
+      "bio": "Platform Administrator",
+      "isGuest": false,
+      "privacySettings": {
+        "lastSeenVisibility": "everyone",
+        "onlineVisibility": "everyone",
+        "photoVisibility": "everyone",
+        "bioVisibility": "everyone",
+        "readReceipts": true,
+        "allowFriendRequests": true
+      },
+      "createdAt": "2026-12-09T13:13:57.468Z",
+      "updatedAt": "2026-12-11T13:08:07.508Z",
+      "username": "snk"
+    }
+  },
+  "privateUsers": {
+    "adm_33f838c3a1f44d3c89": {
+      "uid": "adm_33f838c3a1f44d3c89",
+      "email": "sddhrthacademy@gmail.com",
+      "isGuest": false,
+      "authProvider": "email",
+      "passwordHash": "cf7d45d121f4287d7d36fe4c64960d67:21f928a6d56c50aa47a049e7c0cd8f8abc360a6b221c5206b27a34f0ec1bc770bfd553bc4d502ae5f266180e1e7db42be210cf83a348e181ef8cb9183a0fc42e",
+      "settings": {
+        "theme": "light",
+        "accentColor": "teal",
+        "chatWallpaper": "clean",
+        "fontSize": "md",
+        "notificationsEnabled": true,
+        "notificationSound": true,
+        "desktopNotifications": false,
+        "callRingbackEnabled": true,
+        "ringtone": {
+          "id": "custom_99077ca1-78ff-4e53-94ea-b0d74d33c541",
+          "title": "classic",
+          "audioUrl": "/api/storage/file/99077ca1-78ff-4e53-94ea-b0d74d33c541",
+          "fileName": "classic.mp3"
+        },
+        "privacy": {
+          "lastSeenVisibility": "everyone",
+          "onlineVisibility": "everyone",
+          "photoVisibility": "everyone",
+          "bioVisibility": "everyone",
+          "readReceipts": true,
+          "allowFriendRequests": true
+        }
+      },
+      "activeSessions": [
+        {
+          "id": "a7f242bb-1fb8-448c-8545-6f60d017f626",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-11T14:14:22.908Z"
+        },
+        {
+          "id": "46dd6d95-8942-43fd-b661-377da3e46ad8",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-11T14:13:31.900Z"
+        },
+        {
+          "id": "56b786d1-9a29-4b17-b7e5-f79a348d0fe5",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-11T13:20:28.007Z"
+        },
+        {
+          "id": "70feacf3-06a0-4065-ab53-908b2e06c5af",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-11T13:19:58.349Z"
+        },
+        {
+          "id": "2b8780e6-7d03-4769-aebd-e758e74a123d",
+          "label": "Admin Email Session",
+          "lastActiveAt": "2026-12-11T13:18:20.377Z"
+        }
+      ],
+      "createdAt": "2026-12-09T13:13:57.468Z",
+      "updatedAt": "2026-12-11T14:14:22.908Z"
+    }
+  },
+  "codeDirectory": {
+    "0570100020": {
+      "code": "0570100020",
+      "uid": "adm_33f838c3a1f44d3c89",
+      "nickname": "Siddharth Academy",
+      "username": "snk",
+      "avatarUrl": "/api/storage/file/c5e79ffc-7841-451a-ba77-0b5e590bb179",
+      "privacy": "public",
+      "isGuest": false,
+      "createdAt": "2026-12-09T13:13:57.468Z",
+      "updatedAt": "2026-12-11T13:08:07.508Z"
+    }
+  },
+  "usernameDirectory": {
+    "snk": {
+      "username": "snk",
+      "uid": "adm_33f838c3a1f44d3c89",
+      "code": "0570100020",
+      "createdAt": "2026-12-11T13:08:07.508Z"
+    }
+  },
+  "pendingCodeReservations": {
+    "0352288348": {
+      "code": "0352288348",
+      "uid": "guest_13121eb67537440f95d8",
+      "reservedAt": "2026-12-06T11:39:25.044Z"
+    }
+  },
+  "friendRequests": {},
+  "friendships": {},
+  "blocks": {},
+  "conversations": {
+    "guest_388dcc3bc05d4ac99fe0_guest_777dadfe3b994bd492ad": {
+      "conversationId": "guest_388dcc3bc05d4ac99fe0_guest_777dadfe3b994bd492ad",
+      "isGroup": false,
+      "participantIds": [
+        "guest_388dcc3bc05d4ac99fe0",
+        "guest_777dadfe3b994bd492ad"
+      ],
+      "requesterId": "guest_388dcc3bc05d4ac99fe0",
+      "recipientId": "guest_777dadfe3b994bd492ad",
+      "status": "active",
+      "lastMessageText": "📷 7 Photos",
+      "lastMessageType": "file",
+      "lastMessageSenderId": "guest_388dcc3bc05d4ac99fe0",
+      "lastMessageAt": "2026-12-09T13:58:01.296Z",
+      "unreadCounts": {
+        "guest_388dcc3bc05d4ac99fe0": 0,
+        "guest_777dadfe3b994bd492ad": 1
+      },
+      "createdAt": "2026-12-09T13:57:51.828Z",
+      "updatedAt": "2026-12-09T13:58:01.296Z",
+      "lastMessageReadBy": [
+        "guest_388dcc3bc05d4ac99fe0"
+      ]
+    }
+  },
+  "messages": {
+    "guest_388dcc3bc05d4ac99fe0_guest_777dadfe3b994bd492ad": [
+      {
+        "id": "a5964d73-7405-4e8e-b672-5c54031e7c2c",
+        "senderId": "guest_388dcc3bc05d4ac99fe0",
+        "type": "file",
+        "text": "",
+        "clientMsgId": "temp_album_1796824678670_o6bpz",
+        "fileId": "ec88d13f-d018-4f37-adca-d358cccd9ced",
+        "fileName": "instant_1.png",
+        "fileSize": 72,
+        "fileMime": "image/png",
+        "fileUrl": "/api/storage/file/ec88d13f-d018-4f37-adca-d358cccd9ced",
+        "attachments": [
+          {
+            "fileId": "ec88d13f-d018-4f37-adca-d358cccd9ced",
+            "fileName": "instant_1.png",
+            "fileSize": 72,
+            "fileMime": "image/png",
+            "fileUrl": "/api/storage/file/ec88d13f-d018-4f37-adca-d358cccd9ced"
+          },
+          {
+            "fileId": "3911147b-67f1-463f-a397-fc15f9b0d3fe",
+            "fileName": "instant_2.png",
+            "fileSize": 72,
+            "fileMime": "image/png",
+            "fileUrl": "/api/storage/file/3911147b-67f1-463f-a397-fc15f9b0d3fe"
+          },
+          {
+            "fileId": "2d524786-3c39-4b9d-9e7e-81ce0b468f70",
+            "fileName": "instant_3.png",
+            "fileSize": 72,
+            "fileMime": "image/png",
+            "fileUrl": "/api/storage/file/2d524786-3c39-4b9d-9e7e-81ce0b468f70"
+          },
+          {
+            "fileId": "cb834750-170e-4e3e-88e4-2e77eafb15dd",
+            "fileName": "instant_4.png",
+            "fileSize": 72,
+            "fileMime": "image/png",
+            "fileUrl": "/api/storage/file/cb834750-170e-4e3e-88e4-2e77eafb15dd"
+          },
+          {
+            "fileId": "9b0cad0c-ed36-48ea-98cb-6c9023d2c865",
+            "fileName": "instant_5.png",
+            "fileSize": 72,
+            "fileMime": "image/png",
+            "fileUrl": "/api/storage/file/9b0cad0c-ed36-48ea-98cb-6c9023d2c865"
+          },
+          {
+            "fileId": "7d710330-54e2-4594-9698-7465a9078f32",
+            "fileName": "instant_6.png",
+            "fileSize": 72,
+            "fileMime": "image/png",
+            "fileUrl": "/api/storage/file/7d710330-54e2-4594-9698-7465a9078f32"
+          },
+          {
+            "fileId": "3b297a46-ce83-4b8b-b3e7-07805e69d35f",
+            "fileName": "instant_7.png",
+            "fileSize": 72,
+            "fileMime": "image/png",
+            "fileUrl": "/api/storage/file/3b297a46-ce83-4b8b-b3e7-07805e69d35f"
+          }
+        ],
+        "reactions": {},
+        "readBy": [
+          "guest_388dcc3bc05d4ac99fe0"
+        ],
+        "deliveredTo": [
+          "guest_388dcc3bc05d4ac99fe0"
+        ],
+        "createdAt": "2026-12-09T13:58:01.296Z"
+      }
+    ]
+  },
+  "statuses": {
+    "37aa4aeb-1511-41c9-8fce-0df4bc834f97": {
+      "id": "37aa4aeb-1511-41c9-8fce-0df4bc834f97",
+      "uid": "adm_33f838c3a1f44d3c89",
+      "authorName": "Siddharth Academy",
+      "authorAvatar": "/api/storage/file/c5e79ffc-7841-451a-ba77-0b5e590bb179",
+      "type": "image",
+      "text": "Hellow Bhai",
+      "bgColor": "#008069",
+      "mediaUrl": "/api/storage/file/d5bcd016-fb8f-472d-a695-dd19b0384a1f",
+      "music": {
+        "id": "custom_1796995154511",
+        "title": "classic",
+        "artist": "Uploaded Audio",
+        "audioUrl": "/api/storage/file/beb2703c-1c19-4571-96fe-69346f636287",
+        "durationSec": 30
+      },
+      "batchId": "ac8fff4c-7a60-4da3-b918-e0d8e5fb24a3",
+      "privacy": "everyone",
+      "viewerIds": [
+        "adm_33f838c3a1f44d3c89",
+        "guest_61cfffb89f85493abf3b"
+      ],
+      "reactions": {},
+      "createdAt": "2026-12-11T13:19:40.292Z",
+      "expiresAt": "2026-12-12T13:19:40.292Z"
+    },
+    "db3f8f77-5309-48a1-b92e-a87dd62e0954": {
+      "id": "db3f8f77-5309-48a1-b92e-a87dd62e0954",
+      "uid": "adm_33f838c3a1f44d3c89",
+      "authorName": "Siddharth Academy",
+      "authorAvatar": "/api/storage/file/c5e79ffc-7841-451a-ba77-0b5e590bb179",
+      "type": "image",
+      "text": "Okay Bro",
+      "bgColor": "#008069",
+      "mediaUrl": "/api/storage/file/5922d6c7-4b5b-40d7-83e4-a65aa34edfeb",
+      "music": {
+        "id": "custom_1796995154511",
+        "title": "classic",
+        "artist": "Uploaded Audio",
+        "audioUrl": "/api/storage/file/beb2703c-1c19-4571-96fe-69346f636287",
+        "durationSec": 30
+      },
+      "batchId": "ac8fff4c-7a60-4da3-b918-e0d8e5fb24a3",
+      "privacy": "everyone",
+      "viewerIds": [
+        "adm_33f838c3a1f44d3c89",
+        "guest_61cfffb89f85493abf3b"
+      ],
+      "reactions": {},
+      "createdAt": "2026-12-11T13:19:40.293Z",
+      "expiresAt": "2026-12-12T13:19:40.293Z"
+    },
+    "c8167a9d-1b97-4b37-a5ff-a96a363ccd71": {
+      "id": "c8167a9d-1b97-4b37-a5ff-a96a363ccd71",
+      "uid": "adm_33f838c3a1f44d3c89",
+      "authorName": "Siddharth Academy",
+      "authorAvatar": "/api/storage/file/c5e79ffc-7841-451a-ba77-0b5e590bb179",
+      "type": "image",
+      "text": "Telegram",
+      "bgColor": "#008069",
+      "mediaUrl": "/api/storage/file/6226243e-7e3c-426b-8ffa-0d51cba50cc7",
+      "music": {
+        "id": "custom_1796995154511",
+        "title": "classic",
+        "artist": "Uploaded Audio",
+        "audioUrl": "/api/storage/file/beb2703c-1c19-4571-96fe-69346f636287",
+        "durationSec": 30
+      },
+      "batchId": "ac8fff4c-7a60-4da3-b918-e0d8e5fb24a3",
+      "privacy": "everyone",
+      "viewerIds": [
+        "adm_33f838c3a1f44d3c89",
+        "guest_61cfffb89f85493abf3b"
+      ],
+      "reactions": {},
+      "createdAt": "2026-12-11T13:19:40.294Z",
+      "expiresAt": "2026-12-12T13:19:40.294Z"
+    }
+  },
+  "calls": {
+    "33ec15d0-31b3-40bb-bf1b-71f574154068": {
+      "id": "33ec15d0-31b3-40bb-bf1b-71f574154068",
+      "conversationId": "guest_4dc5964f1b7c4d31bbaf_guest_d6c2da0f29214338b991",
+      "callerId": "guest_d6c2da0f29214338b991",
+      "calleeId": "guest_4dc5964f1b7c4d31bbaf",
+      "participantIds": [
+        "guest_4dc5964f1b7c4d31bbaf",
+        "guest_d6c2da0f29214338b991"
+      ],
+      "mode": "audio",
+      "status": "ended",
+      "offer": {
+        "type": "offer",
+        "sdp": "v=0\r\no=- 4513285361470079361 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS 59db2de9-8c0e-466b-b100-a416f27ba5e8\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:Lvh8\r\na=ice-pwd:o5tTkb/yUBbMaPpkpk9z/+ub\r\na=ice-options:trickle\r\na=fingerprint:sha-256 04:C7:AF:D1:80:52:38:44:E1:CE:12:09:D5:6D:5C:DB:41:2E:3D:EB:70:61:7C:91:DD:AE:8F:05:E4:60:B6:53\r\na=setup:actpass\r\na=mid:0\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=sendrecv\r\na=msid:59db2de9-8c0e-466b-b100-a416f27ba5e8 bae4af79-260b-4e5c-922d-fb4075a479dc\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtcp-xr:rcvr-rtt=all\r\na=rtpmap:111 opus/48000/2\r\na=rtcp-fb:111 transport-cc\r\na=fmtp:111 minptime=10;useinbandfec=1\r\na=rtpmap:63 red/48000/2\r\na=fmtp:63 111/111\r\na=rtpmap:9 G722/8000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:13 CN/8000\r\na=rtpmap:110 telephone-event/48000\r\na=rtpmap:126 telephone-event/8000\r\na=ssrc:3625185774 cname:4ORGAtR1PLFtpaYX\r\na=ssrc:3625185774 msid:59db2de9-8c0e-466b-b100-a416f27ba5e8 bae4af79-260b-4e5c-922d-fb4075a479dc\r\n"
+      },
+      "createdAt": "2026-12-07T13:13:34.412Z",
+      "updatedAt": "2026-12-07T13:13:52.631Z",
+      "answer": {
+        "type": "answer",
+        "sdp": "v=0\r\no=- 66349757516199662 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS 91d331fe-66b0-4d7b-8c24-4106902cef6c\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:a0wj\r\na=ice-pwd:RKTnWvULdJLdsRkejEphQrWZ\r\na=ice-options:trickle\r\na=fingerprint:sha-256 76:72:FE:34:77:48:0D:96:49:35:19:EF:90:21:FC:1C:73:75:9F:F7:51:73:D7:E3:A7:B0:6D:7F:A7:0E:9A:48\r\na=setup:active\r\na=mid:0\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=sendrecv\r\na=msid:91d331fe-66b0-4d7b-8c24-4106902cef6c da9181bf-d0d0-4cbb-9e58-d2c8ec4a003d\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtcp-xr:rcvr-rtt=all\r\na=rtpmap:111 opus/48000/2\r\na=rtcp-fb:111 transport-cc\r\na=fmtp:111 minptime=10;useinbandfec=1\r\na=rtpmap:63 red/48000/2\r\na=fmtp:63 111/111\r\na=rtpmap:9 G722/8000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:13 CN/8000\r\na=rtpmap:110 telephone-event/48000\r\na=rtpmap:126 telephone-event/8000\r\na=ssrc:102575062 cname:ohC62P/Q9RtwV5cM\r\n"
+      },
+      "durationSec": 5
+    },
+    "0d526a99-0687-44ae-b675-6d22d6c70195": {
+      "id": "0d526a99-0687-44ae-b675-6d22d6c70195",
+      "conversationId": "adm_33f838c3a1f44d3c89_guest_5faf8abe4c784139a96b",
+      "callerId": "adm_33f838c3a1f44d3c89",
+      "calleeId": "guest_5faf8abe4c784139a96b",
+      "participantIds": [
+        "adm_33f838c3a1f44d3c89",
+        "guest_5faf8abe4c784139a96b"
+      ],
+      "mode": "audio",
+      "status": "declined",
+      "offer": {
+        "type": "offer",
+        "sdp": "v=0\r\no=- 3393661297244832226 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS 22e5d608-3a06-4d88-8667-630cacf1b994\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:lyGy\r\na=ice-pwd:7rZLmNGKdaUZpz7EEayoSdpM\r\na=ice-options:trickle\r\na=fingerprint:sha-256 84:9A:46:17:A0:26:60:C3:B9:77:EB:A8:25:43:CF:C7:87:E9:E0:98:73:61:F4:0A:0A:6A:24:4B:B6:87:59:77\r\na=setup:actpass\r\na=mid:0\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=sendrecv\r\na=msid:22e5d608-3a06-4d88-8667-630cacf1b994 34516394-ae33-4f21-a28f-2901832b8abd\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtcp-xr:rcvr-rtt=all\r\na=rtpmap:111 opus/48000/2\r\na=rtcp-fb:111 transport-cc\r\na=fmtp:111 minptime=10;useinbandfec=1\r\na=rtpmap:63 red/48000/2\r\na=fmtp:63 111/111\r\na=rtpmap:9 G722/8000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:13 CN/8000\r\na=rtpmap:110 telephone-event/48000\r\na=rtpmap:126 telephone-event/8000\r\na=ssrc:3489066146 cname:WzPA5g/fsk33qsoM\r\na=ssrc:3489066146 msid:22e5d608-3a06-4d88-8667-630cacf1b994 34516394-ae33-4f21-a28f-2901832b8abd\r\n"
+      },
+      "createdAt": "2026-12-11T13:16:57.971Z",
+      "updatedAt": "2026-12-11T13:17:12.954Z"
+    }
+  },
+  "callCandidates": {
+    "33ec15d0-31b3-40bb-bf1b-71f574154068": {
+      "offer": [
+        {
+          "candidate": "candidate:3562918102 1 udp 2122260224 192.168.150.103 60716 typ host generation 0 ufrag Lvh8 network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "Lvh8"
+        },
+        {
+          "candidate": "candidate:1819925103 1 tcp 1518280447 192.168.150.103 9 typ host tcptype active generation 0 ufrag Lvh8 network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "Lvh8"
+        },
+        {
+          "candidate": "candidate:3327322705 1 udp 58663679 172.232.119.40 26353 typ relay raddr 223.188.145.180 rport 20450 generation 0 ufrag Lvh8 network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "Lvh8"
+        },
+        {
+          "candidate": "candidate:3327322705 1 udp 58663167 172.232.119.40 45396 typ relay raddr 223.188.145.180 rport 20450 generation 0 ufrag Lvh8 network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "Lvh8"
+        },
+        {
+          "candidate": "candidate:586998267 1 udp 1686052607 223.188.145.180 20450 typ srflx raddr 192.168.150.103 rport 60716 generation 0 ufrag Lvh8 network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "Lvh8"
+        },
+        {
+          "candidate": "candidate:1346931699 1 udp 25108991 172.232.119.40 44373 typ relay raddr 223.188.145.180 rport 17623 generation 0 ufrag Lvh8 network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "Lvh8"
+        },
+        {
+          "candidate": "candidate:2056868191 1 udp 8331263 172.232.119.40 21671 typ relay raddr 223.188.145.180 rport 20476 generation 0 ufrag Lvh8 network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "Lvh8"
+        }
+      ],
+      "answer": [
+        {
+          "candidate": "candidate:4115173007 1 udp 2122260224 192.168.150.103 51399 typ host generation 0 ufrag a0wj network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "a0wj"
+        },
+        {
+          "candidate": "candidate:2157537616 1 tcp 1518280447 192.168.150.103 9 typ host tcptype active generation 0 ufrag a0wj network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "a0wj"
+        },
+        {
+          "candidate": "candidate:1828624282 1 udp 1686052607 223.188.145.180 20475 typ srflx raddr 192.168.150.103 rport 51399 generation 0 ufrag a0wj network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "a0wj"
+        },
+        {
+          "candidate": "candidate:1694749040 1 udp 58663679 172.232.119.40 40376 typ relay raddr 223.188.145.180 rport 20475 generation 0 ufrag a0wj network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "a0wj"
+        },
+        {
+          "candidate": "candidate:1694749040 1 udp 58663167 172.232.119.40 38823 typ relay raddr 223.188.145.180 rport 20475 generation 0 ufrag a0wj network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "a0wj"
+        },
+        {
+          "candidate": "candidate:170333592 1 udp 25108991 172.232.119.40 32776 typ relay raddr 223.188.145.180 rport 17625 generation 0 ufrag a0wj network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "a0wj"
+        }
+      ]
+    },
+    "0d526a99-0687-44ae-b675-6d22d6c70195": {
+      "offer": [
+        {
+          "candidate": "candidate:2500633259 1 tcp 1518280447 192.168.150.103 9 typ host tcptype active generation 0 ufrag lyGy network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "lyGy"
+        },
+        {
+          "candidate": "candidate:2072474886 1 udp 2122260223 192.168.150.103 57451 typ host generation 0 ufrag lyGy network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "lyGy"
+        },
+        {
+          "candidate": "candidate:2351122313 1 udp 1686052607 27.63.44.117 11751 typ srflx raddr 192.168.150.103 rport 57451 generation 0 ufrag lyGy network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "lyGy"
+        },
+        {
+          "candidate": "candidate:625577586 1 udp 58663679 172.237.33.131 42040 typ relay raddr 27.63.44.117 rport 11751 generation 0 ufrag lyGy network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "lyGy"
+        },
+        {
+          "candidate": "candidate:625577586 1 udp 58663167 172.237.33.131 56162 typ relay raddr 27.63.44.117 rport 11751 generation 0 ufrag lyGy network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "lyGy"
+        },
+        {
+          "candidate": "candidate:2865850673 1 udp 25108991 172.237.33.131 42521 typ relay raddr 27.63.44.117 rport 11757 generation 0 ufrag lyGy network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "lyGy"
+        },
+        {
+          "candidate": "candidate:2384459497 1 udp 8331263 172.237.33.131 44930 typ relay raddr 27.63.44.117 rport 11755 generation 0 ufrag lyGy network-id 1",
+          "sdpMid": "0",
+          "sdpMLineIndex": 0,
+          "usernameFragment": "lyGy"
+        }
+      ],
+      "answer": []
+    }
+  },
+  "reports": {},
+  "announcements": []
+}

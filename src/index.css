@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-chat-wallpaper {
+  background-color: #efeae2;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23cbbba6' stroke-opacity='0.28' stroke-width='1.1'%3E%3Ccircle cx='14' cy='14' r='4.5'/%3E%3Cpath d='M42 10l6 6-6 6-6-6z'/%3E%3Cpath d='M10 46c3-3 7-3 10 0s7 3 10 0'/%3E%3Crect x='42' y='40' width='10' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+.dark .wa-chat-wallpaper {
+  background-color: #0b141a;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23233138' stroke-opacity='0.55' stroke-width='1.1'%3E%3Ccircle cx='14' cy='14' r='4.5'/%3E%3Cpath d='M42 10l6 6-6 6-6-6z'/%3E%3Cpath d='M10 46c3-3 7-3 10 0s7 3 10 0'/%3E%3Crect x='42' y='40' width='10' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+/* Highlight flash when jumping to a searched or pinned message */
+@keyframes waHighlightFlash {
+  0% { box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.75); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 168, 132, 0); }
+}
+
+.wa-message-highlight {
+  animation: waHighlightFlash 1.8s ease-out;
+}
+

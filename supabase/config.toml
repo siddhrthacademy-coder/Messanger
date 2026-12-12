@@ -1,0 +1,29 @@
+project_id = "relay-chat"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["https://localhost:3000", "http://localhost:3000/auth/callback"]
+
+[functions.allocate-code]
+verify_jwt = true
+
+[functions.cleanup-expired]
+verify_jwt = true
+
+[functions.push-notify]
+verify_jwt = false
+
+[functions.get-turn-credentials]
+verify_jwt = true

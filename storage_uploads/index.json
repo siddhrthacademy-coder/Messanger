@@ -1,0 +1,124 @@
+{
+  "files": [
+    {
+      "id": "6226243e-7e3c-426b-8ffa-0d51cba50cc7",
+      "ownerUid": "adm_33f838c3a1f44d3c89",
+      "originalName": "icon.png",
+      "mimeType": "image/png",
+      "size": 17729,
+      "category": "image",
+      "url": "/api/storage/file/6226243e-7e3c-426b-8ffa-0d51cba50cc7",
+      "createdAt": "2026-12-11T13:19:29.993Z"
+    },
+    {
+      "id": "beb2703c-1c19-4571-96fe-69346f636287",
+      "ownerUid": "adm_33f838c3a1f44d3c89",
+      "originalName": "classic.mp3",
+      "mimeType": "audio/mpeg",
+      "size": 449305,
+      "category": "audio",
+      "url": "/api/storage/file/beb2703c-1c19-4571-96fe-69346f636287",
+      "createdAt": "2026-12-11T13:19:15.147Z"
+    },
+    {
+      "id": "5922d6c7-4b5b-40d7-83e4-a65aa34edfeb",
+      "ownerUid": "adm_33f838c3a1f44d3c89",
+      "originalName": "cool-profile-picture-ld8f4n1qemczkrig.jpg",
+      "mimeType": "image/jpeg",
+      "size": 15979,
+      "category": "image",
+      "url": "/api/storage/file/5922d6c7-4b5b-40d7-83e4-a65aa34edfeb",
+      "createdAt": "2026-12-11T13:18:12.538Z"
+    },
+    {
+      "id": "d5bcd016-fb8f-472d-a695-dd19b0384a1f",
+      "ownerUid": "adm_33f838c3a1f44d3c89",
+      "originalName": "admin-image.png",
+      "mimeType": "image/png",
+      "size": 25751,
+      "category": "image",
+      "url": "/api/storage/file/d5bcd016-fb8f-472d-a695-dd19b0384a1f",
+      "createdAt": "2026-12-11T13:18:04.711Z"
+    },
+    {
+      "id": "a03277cf-43d7-46e5-b065-7b80867ff509",
+      "ownerUid": "guest_307bab9a1c7e4e4cb769",
+      "originalName": "instant_1.png",
+      "mimeType": "image/png",
+      "size": 72,
+      "category": "image",
+      "url": "/api/storage/file/a03277cf-43d7-46e5-b065-7b80867ff509",
+      "createdAt": "2026-12-09T13:57:27.792Z"
+    },
+    {
+      "id": "fe2a9b03-b2e2-4f7f-8874-214a412a44f2",
+      "ownerUid": "guest_307bab9a1c7e4e4cb769",
+      "originalName": "my_custom_bell.wav",
+      "mimeType": "audio/wav",
+      "size": 44,
+      "category": "audio",
+      "url": "/api/storage/file/fe2a9b03-b2e2-4f7f-8874-214a412a44f2",
+      "createdAt": "2026-12-09T13:57:18.846Z"
+    },
+    {
+      "id": "ebc74d94-6662-441c-97a8-d13745b9f23d",
+      "ownerUid": "guest_126712365aed4d2685fe",
+      "originalName": "my_custom_bell.wav",
+      "mimeType": "audio/wav",
+      "size": 44,
+      "category": "audio",
+      "url": "/api/storage/file/ebc74d94-6662-441c-97a8-d13745b9f23d",
+      "createdAt": "2026-12-09T13:56:13.797Z"
+    },
+    {
+      "id": "96775706-2965-4509-83d9-3e526dba5158",
+      "ownerUid": "guest_d6ef0a627c1546acad1a",
+      "originalName": "my_custom_bell.wav",
+      "mimeType": "audio/wav",
+      "size": 44,
+      "category": "audio",
+      "url": "/api/storage/file/96775706-2965-4509-83d9-3e526dba5158",
+      "createdAt": "2026-12-09T13:55:19.841Z"
+    },
+    {
+      "id": "8fc5ae5d-be9b-418b-82be-b59a62dd909c",
+      "ownerUid": "guest_c4457fd079334509b884",
+      "originalName": "my_custom_bell.wav",
+      "mimeType": "audio/wav",
+      "size": 44,
+      "category": "audio",
+      "url": "/api/storage/file/8fc5ae5d-be9b-418b-82be-b59a62dd909c",
+      "createdAt": "2026-12-09T13:54:34.925Z"
+    },
+    {
+      "id": "cb5af319-9cb5-4563-a725-16b630940f40",
+      "ownerUid": "guest_61bcb6616a4c4370a2e0",
+      "originalName": "images1.png",
+      "mimeType": "image/png",
+      "size": 14953,
+      "category": "image",
+      "url": "/api/storage/file/cb5af319-9cb5-4563-a725-16b630940f40",
+      "createdAt": "2026-12-06T11:18:40.754Z"
+    },
+    {
+      "id": "c5c4bbe1-8208-4cd6-bdd3-39a4e6efeb75",
+      "ownerUid": "guest_61bcb6616a4c4370a2e0",
+      "originalName": "quantum-pollinations-FIXED SHERU CHARACTER__U.jpg",
+      "mimeType": "image/jpeg",
+      "size": 174184,
+      "category": "image",
+      "url": "/api/storage/file/c5c4bbe1-8208-4cd6-bdd3-39a4e6efeb75",
+      "createdAt": "2026-12-06T11:18:08.715Z"
+    },
+    {
+      "id": "87fe9d8e-c88d-45d2-8e44-7f685688854c",
+      "ownerUid": "guest_61bcb6616a4c4370a2e0",
+      "originalName": "admin-image.png",
+      "mimeType": "image/png",
+      "size": 25751,
+      "category": "image",
+      "url": "/api/storage/file/87fe9d8e-c88d-45d2-8e44-7f685688854c",
+      "createdAt": "2026-12-06T09:04:41.812Z"
+    }
+  ]
+}
