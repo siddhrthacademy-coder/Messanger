@@ -29,6 +29,13 @@ import {
   sanitizeBusinessProfile,
 } from './src/utils/businessLogic.ts';
 import type { BusinessAutomationSettings, BusinessProfile } from './src/types/chat.ts';
+import {
+  defaultBusinessAutomation,
+  evaluateBusinessAutoReply,
+  sanitizeBusinessAutomation,
+  sanitizeBusinessProfile,
+} from './src/utils/businessLogic.ts';
+import type { BusinessAutomationSettings, BusinessProfile } from './src/types/chat.ts';
 const UPLOAD_DIR = path.resolve(process.cwd(), 'storage_uploads');
 const INDEX_FILE = path.resolve(UPLOAD_DIR, 'index.json');
 const RELAY_DB_FILE = path.resolve(UPLOAD_DIR, 'relay_db.json');

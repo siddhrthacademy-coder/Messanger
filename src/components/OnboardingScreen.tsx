@@ -522,6 +522,130 @@ export function OnboardingScreen({
             )}
           </div>
 
+          {/* Optional Opt-In Business Account Setup */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/60">
+            <button
+              type="button"
+              onClick={() => setBusinessExpanded((v) => !v)}
+              aria-expanded={businessExpanded}
+              className="flex w-full items-center justify-between px-4 py-3 text-left"
+            >
+              <div className="flex items-center gap-2.5">
+                <Briefcase className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                <div>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Set up as a Business Account (Optional)
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Add catalog items, quick replies, and automated greeting or away messages anytime.
+                  </p>
+                </div>
+              </div>
+              {businessExpanded ? (
+                <ChevronUp className="h-4 w-4 shrink-0 text-slate-500" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
+              )}
+            </button>
+
+            {businessExpanded && (
+              <div className="space-y-3 border-t border-slate-200 px-4 py-3.5 dark:border-slate-800">
+                <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    Enable Relay Business Profile
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={businessEnabled}
+                    onChange={(e) => {
+                      setBusinessEnabled(e.target.checked);
+                      if (e.target.checked && !businessName.trim() && nickname.trim()) {
+                        setBusinessName(nickname.trim());
+                      }
+                    }}
+                    className="h-4 w-4 accent-teal-700"
+                  />
+                </label>
+
+                {businessEnabled && (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="onboarding-biz-name"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
+                        Business Name
+                      </label>
+                      <input
+                        id="onboarding-biz-name"
+                        type="text"
+                        value={businessName}
+                        onChange={(e) => setBusinessName(e.target.value)}
+                        maxLength={64}
+                        placeholder="e.g. Siddharth Studio"
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="onboarding-biz-cat"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
+                        Category
+                      </label>
+                      <select
+                        id="onboarding-biz-cat"
+                        value={businessCategory}
+                        onChange={(e) => setBusinessCategory(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      >
+                        {BUSINESS_CATEGORIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="onboarding-biz-hours"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
+                        Business Hours (Optional)
+                      </label>
+                      <input
+                        id="onboarding-biz-hours"
+                        type="text"
+                        value={businessHours}
+                        onChange={(e) => setBusinessHours(e.target.value)}
+                        maxLength={120}
+                        placeholder="Mon-Sat 9:00 AM - 7:00 PM"
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="onboarding-biz-desc"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
+                        Short Description (Optional)
+                      </label>
+                      <input
+                        id="onboarding-biz-desc"
+                        type="text"
+                        value={businessDescription}
+                        onChange={(e) => setBusinessDescription(e.target.value)}
+                        maxLength={400}
+                        placeholder="What do you offer?"
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {error && (
             <div
               role="alert"

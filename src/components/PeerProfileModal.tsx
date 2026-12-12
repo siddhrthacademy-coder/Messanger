@@ -361,6 +361,113 @@ export function PeerProfileModal({
             </div>
           )}
 
+          {/* Business Details & Catalog */}
+          {peer.businessProfile?.enabled && (
+            <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-[#202c33]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#008069] dark:text-[#00a884]">
+                  {peer.businessProfile.category || 'Business Profile'}
+                </span>
+                {peer.businessProfile.awayMode && (
+                  <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                    Away Right Now
+                  </span>
+                )}
+              </div>
+              {peer.businessProfile.description && (
+                <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                  {peer.businessProfile.description}
+                </p>
+              )}
+              <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                {peer.businessProfile.hours && (
+                  <p className="flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-[#008069] dark:text-[#00a884]" />
+                    <span>{peer.businessProfile.hours}</span>
+                  </p>
+                )}
+                {peer.businessProfile.address && (
+                  <p className="flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#008069] dark:text-[#00a884]" />
+                    <span>{peer.businessProfile.address}</span>
+                  </p>
+                )}
+                {peer.businessProfile.businessEmail && (
+                  <p className="flex items-center gap-1.5">
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-[#008069] dark:text-[#00a884]" />
+                    <span className="truncate">{peer.businessProfile.businessEmail}</span>
+                  </p>
+                )}
+                {peer.businessProfile.website && (
+                  <a
+                    href={
+                      /^https?:\/\//i.test(peer.businessProfile.website)
+                        ? peer.businessProfile.website
+                        : `https://${peer.businessProfile.website}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-medium text-[#008069] hover:underline dark:text-[#00a884]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{peer.businessProfile.website}</span>
+                  </a>
+                )}
+              </div>
+
+              {peer.businessProfile.catalog.length > 0 && (
+                <div className="border-t border-slate-200 pt-2.5 dark:border-slate-700">
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Catalog ({peer.businessProfile.catalog.length})
+                  </p>
+                  <div className="space-y-2">
+                    {peer.businessProfile.catalog.slice(0, 6).map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2.5 rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-[#111b21]"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              className="h-9 w-9 shrink-0 rounded-md object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-500 dark:bg-slate-800">
+                              <Store className="h-4 w-4" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                              {item.title}
+                            </p>
+                            <p className="font-mono text-[11px] font-medium text-[#008069] dark:text-[#00a884]">
+                              {item.currency} {item.price}
+                              {item.inStock === false ? ' · Out of stock' : ''}
+                            </p>
+                          </div>
+                        </div>
+                        {!isOwn && onInquireCatalogItem && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onInquireCatalogItem(peer, item);
+                              onClose();
+                            }}
+                            className="shrink-0 rounded-lg bg-[#008069] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#006d59]"
+                          >
+                            Inquire
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Secondary Actions */}
           {!isOwn && (
             <div className="mt-4 grid grid-cols-2 gap-2">

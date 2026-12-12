@@ -1319,6 +1319,519 @@ export function SettingsModal({
             </div>
           )}
 
+          {tab === 'business' && (
+            <div className="space-y-5">
+              {/* Opt-in Business Toggle & Verification Status */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600/15 text-teal-700 dark:text-teal-400">
+                    <Briefcase className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Relay Business Account
+                      </p>
+                      {businessProfile.verified && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                          <BadgeCheck className="h-3.5 w-3.5" />
+                          Verified Business
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      Turn on catalog showcase, automated greeting/away replies, and `/` quick replies.
+                    </p>
+                  </div>
+                </div>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  <input
+                    type="checkbox"
+                    aria-label="Enable Business Account Profile"
+                    checked={businessProfile.enabled}
+                    onChange={(e) => {
+                      const nextEnabled = e.target.checked;
+                      setBusinessProfile((prev) => ({
+                        ...prev,
+                        enabled: nextEnabled,
+                        businessName:
+                          nextEnabled && !prev.businessName.trim()
+                            ? nickname.trim() || 'My Business'
+                            : prev.businessName,
+                      }));
+                    }}
+                    className="h-4 w-4 accent-teal-700"
+                  />
+                  <span>{businessProfile.enabled ? 'Active' : 'Off'}</span>
+                </label>
+              </div>
+
+              {businessProfile.enabled && (
+                <>
+                  {/* Business Profile Details */}
+                  <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                    <h3 className="text-xs font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+                      Business Profile Details
+                    </h3>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="biz-name"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          Business Name
+                        </label>
+                        <input
+                          id="biz-name"
+                          type="text"
+                          maxLength={64}
+                          value={businessProfile.businessName}
+                          onChange={(e) =>
+                            setBusinessProfile((prev) => ({
+                              ...prev,
+                              businessName: e.target.value,
+                            }))
+                          }
+                          placeholder="e.g. Siddharth Academy"
+                          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="biz-category"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          Category
+                        </label>
+                        <select
+                          id="biz-category"
+                          value={businessProfile.category}
+                          onChange={(e) =>
+                            setBusinessProfile((prev) => ({
+                              ...prev,
+                              category: e.target.value,
+                            }))
+                          }
+                          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        >
+                          {BUSINESS_CATEGORIES.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="biz-hours"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          Opening Hours
+                        </label>
+                        <input
+                          id="biz-hours"
+                          type="text"
+                          maxLength={120}
+                          value={businessProfile.hours}
+                          onChange={(e) =>
+                            setBusinessProfile((prev) => ({ ...prev, hours: e.target.value }))
+                          }
+                          placeholder="Mon-Sat 9 AM - 7 PM"
+                          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="biz-website"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          Website (https://)
+                        </label>
+                        <input
+                          id="biz-website"
+                          type="text"
+                          maxLength={240}
+                          value={businessProfile.website}
+                          onChange={(e) =>
+                            setBusinessProfile((prev) => ({ ...prev, website: e.target.value }))
+                          }
+                          placeholder="https://example.com"
+                          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="biz-email"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          Support Email
+                        </label>
+                        <input
+                          id="biz-email"
+                          type="email"
+                          maxLength={120}
+                          value={businessProfile.businessEmail}
+                          onChange={(e) =>
+                            setBusinessProfile((prev) => ({
+                              ...prev,
+                              businessEmail: e.target.value,
+                            }))
+                          }
+                          placeholder="support@example.com"
+                          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="biz-address"
+                          className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          Address / Location
+                        </label>
+                        <input
+                          id="biz-address"
+                          type="text"
+                          maxLength={200}
+                          value={businessProfile.address}
+                          onChange={(e) =>
+                            setBusinessProfile((prev) => ({ ...prev, address: e.target.value }))
+                          }
+                          placeholder="City, Street or Online Worldwide"
+                          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="biz-desc"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
+                        Business Description
+                      </label>
+                      <textarea
+                        id="biz-desc"
+                        rows={2}
+                        maxLength={400}
+                        value={businessProfile.description}
+                        onChange={(e) =>
+                          setBusinessProfile((prev) => ({
+                            ...prev,
+                            description: e.target.value,
+                          }))
+                        }
+                        placeholder="Tell customers about your products, courses, or services..."
+                        className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Product / Service Catalog */}
+                  <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+                        Product &amp; Service Catalog ({businessProfile.catalog.length}/30)
+                      </h3>
+                    </div>
+
+                    <div className="space-y-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-950/60">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={newCatTitle}
+                          onChange={(e) => setNewCatTitle(e.target.value)}
+                          placeholder="Product / course name"
+                          aria-label="New catalog item title"
+                          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs outline-none focus:border-teal-600 sm:col-span-2 dark:border-slate-700 dark:bg-slate-900"
+                        />
+                        <input
+                          type="text"
+                          maxLength={24}
+                          value={newCatPrice}
+                          onChange={(e) => setNewCatPrice(e.target.value)}
+                          placeholder="Price (e.g. 999)"
+                          aria-label="New catalog item price"
+                          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 font-mono text-xs outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900"
+                        />
+                        <select
+                          aria-label="Catalog currency"
+                          value={newCatCurrency}
+                          onChange={(e) => setNewCatCurrency(e.target.value)}
+                          className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs outline-none dark:border-slate-700 dark:bg-slate-900"
+                        >
+                          <option value="INR">INR (₹)</option>
+                          <option value="USD">USD ($)</option>
+                          <option value="EUR">EUR (€)</option>
+                        </select>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          maxLength={300}
+                          value={newCatDesc}
+                          onChange={(e) => setNewCatDesc(e.target.value)}
+                          placeholder="Short description (optional)"
+                          aria-label="New catalog item description"
+                          className="h-9 min-w-[180px] flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900"
+                        />
+                        <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>
+                            {uploadingCatalogImg
+                              ? 'Uploading...'
+                              : newCatImgUrl
+                                ? 'Photo Ready'
+                                : 'Photo'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingCatalogImg}
+                            onChange={handleCatalogImageUpload}
+                            className="hidden"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleAddCatalogItem}
+                          className="inline-flex h-9 items-center gap-1 rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white hover:bg-teal-800"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Add Item</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {businessProfile.catalog.length === 0 ? (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        No catalog items added yet. Customers will be able to browse and inquire on chat.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        {businessProfile.catalog.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-800"
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              {item.imageUrl ? (
+                                <img
+                                  src={item.imageUrl}
+                                  alt={item.title}
+                                  className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800">
+                                  <Store className="h-4 w-4" />
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                  {item.title} ·{' '}
+                                  <span className="font-mono text-teal-700 dark:text-teal-400">
+                                    {item.currency} {item.price}
+                                  </span>
+                                </p>
+                                {item.description && (
+                                  <p className="truncate text-[11px] text-slate-500">
+                                    {item.description}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setBusinessProfile((prev) => ({
+                                    ...prev,
+                                    catalog: prev.catalog.map((c) =>
+                                      c.id === item.id ? { ...c, inStock: !c.inStock } : c,
+                                    ),
+                                  }))
+                                }
+                                className={`rounded-md px-2 py-1 text-[10px] font-semibold ${
+                                  item.inStock !== false
+                                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                    : 'bg-slate-100 text-slate-500 dark:bg-slate-800'
+                                }`}
+                              >
+                                {item.inStock !== false ? 'In Stock' : 'Out'}
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Remove ${item.title}`}
+                                onClick={() =>
+                                  setBusinessProfile((prev) => ({
+                                    ...prev,
+                                    catalog: prev.catalog.filter((c) => c.id !== item.id),
+                                  }))
+                                }
+                                className="rounded-md p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Automated Greeting & Away Messages */}
+                  <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                    <h3 className="text-xs font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+                      Automated Business Replies
+                    </h3>
+
+                    <div className="space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                      <label className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                            Greeting Message (First Customer Contact)
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            Automatically greets new customers on their first message.
+                          </p>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={businessTools.greetingEnabled}
+                          onChange={(e) =>
+                            updateBusinessTools({ greetingEnabled: e.target.checked })
+                          }
+                          className="h-4 w-4 accent-teal-700"
+                        />
+                      </label>
+                      <textarea
+                        rows={2}
+                        maxLength={500}
+                        value={businessTools.greetingMessage}
+                        onChange={(e) =>
+                          updateBusinessTools({ greetingMessage: e.target.value })
+                        }
+                        aria-label="Greeting auto-reply message"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950"
+                      />
+                    </div>
+
+                    <div className="space-y-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                      <label className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                            Away Mode &amp; Auto-Reply
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            Replies automatically when you are unavailable (10 min cooldown per chat).
+                          </p>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(businessProfile.awayMode || businessTools.awayEnabled)}
+                          onChange={(e) => {
+                            const active = e.target.checked;
+                            setBusinessProfile((prev) => ({ ...prev, awayMode: active }));
+                            updateBusinessTools({ awayEnabled: active });
+                          }}
+                          className="h-4 w-4 accent-teal-700"
+                        />
+                      </label>
+                      <textarea
+                        rows={2}
+                        maxLength={500}
+                        value={businessTools.awayMessage}
+                        onChange={(e) => updateBusinessTools({ awayMessage: e.target.value })}
+                        aria-label="Away auto-reply message"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Quick Replies (/shortcuts) — available for business & power users */}
+              <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                  <div>
+                    <h3 className="text-xs font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+                      Quick Replies (/shortcuts)
+                    </h3>
+                    <p className="text-[11px] text-slate-500">
+                      Type <span className="font-mono">/</span> in any chat composer to insert saved replies instantly.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <input
+                    type="text"
+                    maxLength={32}
+                    value={newQrShortcut}
+                    onChange={(e) => setNewQrShortcut(e.target.value)}
+                    placeholder="/fees or /address"
+                    aria-label="Quick reply shortcut"
+                    className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono text-xs outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-950"
+                  />
+                  <input
+                    type="text"
+                    maxLength={800}
+                    value={newQrMessage}
+                    onChange={(e) => setNewQrMessage(e.target.value)}
+                    placeholder="Saved reply text..."
+                    aria-label="Quick reply message"
+                    className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs outline-none focus:border-teal-600 sm:col-span-2 dark:border-slate-700 dark:bg-slate-950"
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleAddQuickReply}
+                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white hover:bg-teal-800"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Quick Reply</span>
+                  </button>
+                </div>
+
+                {businessTools.quickReplies.length > 0 && (
+                  <div className="space-y-1.5">
+                    {businessTools.quickReplies.map((qr) => (
+                      <div
+                        key={qr.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-800"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-mono font-semibold text-teal-700 dark:text-teal-400">
+                            /{qr.shortcut}
+                          </span>
+                          <span className="mx-1.5 text-slate-400">·</span>
+                          <span className="truncate text-slate-700 dark:text-slate-300">
+                            {qr.message}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Delete /${qr.shortcut} quick reply`}
+                          onClick={() =>
+                            updateBusinessTools({
+                              quickReplies: businessTools.quickReplies.filter(
+                                (x) => x.id !== qr.id,
+                              ),
+                            })
+                          }
+                          className="shrink-0 text-rose-600 hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {tab === 'appearance' && (
             <div className="space-y-5">
               <div>

@@ -371,6 +371,92 @@ export function ChatInfoPanel({
               </div>
             )}
 
+            {/* Per-User Chat Labels */}
+            <div className="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <Tag className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
+                <span>Chat Labels</span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {CHAT_LABEL_PRESETS.map((preset) => {
+                  const selected = activeLabels.includes(preset.id);
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        const next = selected
+                          ? activeLabels.filter((id) => id !== preset.id)
+                          : [...activeLabels, preset.id];
+                        onToggleMeta({ labels: next });
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                        selected
+                          ? preset.badgeClass
+                          : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      <span className={`h-2 w-2 rounded-full ${preset.dotClass}`} />
+                      <span>{preset.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Business Profile & Quick Catalog */}
+            {!isGroup && peer?.businessProfile?.enabled && (
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <Briefcase className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
+                    <span>{peer.businessProfile.businessName || peer.nickname}</span>
+                  </div>
+                  {peer.businessProfile.verified && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <BadgeCheck className="h-3.5 w-3.5" />
+                      Verified
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {peer.businessProfile.category}
+                  {peer.businessProfile.hours ? ` · ${peer.businessProfile.hours}` : ''}
+                </p>
+                {peer.businessProfile.catalog.length > 0 && (
+                  <div className="space-y-1.5 pt-1">
+                    {peer.businessProfile.catalog.slice(0, 4).map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 dark:border-slate-700 dark:bg-slate-900"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <Store className="h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400" />
+                          <div className="min-w-0">
+                            <p className="truncate text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+                              {item.title}
+                            </p>
+                            <p className="font-mono text-[10px] text-slate-500">
+                              {item.currency} {item.price}
+                            </p>
+                          </div>
+                        </div>
+                        {onInquireCatalogItem && (
+                          <button
+                            type="button"
+                            onClick={() => onInquireCatalogItem(peer, item)}
+                            className="shrink-0 rounded-md bg-teal-700 px-2 py-1 text-[10px] font-semibold text-white hover:bg-teal-800"
+                          >
+                            Inquire
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* 1:1 Actions */}
             {!isGroup && peer && (
               <div className="space-y-2">

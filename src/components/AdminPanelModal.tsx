@@ -1920,6 +1920,185 @@ export function AdminPanelModal({
                 </div>
               )}
 
+              {tab === 'statuses' && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      <CircleDot className="h-4 w-4 text-[#008069] dark:text-[#25d366]" />
+                      <span>Active Status Updates ({data?.statuses.length || 0})</span>
+                    </div>
+                  </div>
+                  {(data?.statuses || []).length === 0 ? (
+                    <p className="rounded-xl border border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+                      No active 24h statuses right now.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {(data?.statuses || []).map((st) => (
+                        <div
+                          key={st.id}
+                          className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/60"
+                        >
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex min-w-0 items-center gap-2">
+                                <Avatar
+                                  src={st.authorAvatar}
+                                  name={st.authorName}
+                                  size="sm"
+                                />
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                    {st.authorName}
+                                  </p>
+                                  <p className="font-mono text-[10px] text-slate-500 tabular-nums">
+                                    {formatAdminTime(st.createdAt)} · {st.viewerIds.length} views
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                {st.type}
+                              </span>
+                            </div>
+
+                            {st.type === 'image' && st.mediaUrl ? (
+                              <img
+                                src={st.mediaUrl}
+                                alt={st.text || st.authorName}
+                                className="h-32 w-full rounded-lg border border-slate-200 object-cover dark:border-slate-800"
+                              />
+                            ) : st.type === 'video' && st.mediaUrl ? (
+                              <video
+                                src={st.mediaUrl}
+                                controls
+                                muted
+                                className="h-32 w-full rounded-lg border border-slate-200 bg-black object-cover dark:border-slate-800"
+                              />
+                            ) : (
+                              <div
+                                className="flex h-24 items-center justify-center rounded-lg p-3 text-center text-xs font-medium text-white"
+                                style={{ backgroundColor: st.bgColor || '#075e54' }}
+                              >
+                                <span className="line-clamp-3">{st.text || 'Text status'}</span>
+                              </div>
+                            )}
+
+                            {st.text && st.type !== 'text' && (
+                              <p className="line-clamp-2 text-xs text-slate-600 dark:text-slate-300">
+                                {st.text}
+                              </p>
+                            )}
+                            {st.music && (
+                              <p className="truncate text-[11px] font-medium text-[#008069] dark:text-[#25d366]">
+                                Track: {st.music.title} — {st.music.artist}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                            <span className="text-[10px] text-slate-400">
+                              {st.privacy === 'friends' ? 'Friends only' : 'Everyone'}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={deletingStatusId === st.id}
+                              onClick={() => handleAdminDeleteStatus(st.id)}
+                              aria-label={`Delete status by ${st.authorName}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>{deletingStatusId === st.id ? 'Removing...' : 'Delete'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {tab === 'files' && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      <ImageIcon className="h-4 w-4 text-[#008069] dark:text-[#25d366]" />
+                      <span>
+                        Media & File Vault ({data?.files.length || 0} shown ·{' '}
+                        {formatBytes(
+                          (data?.files || []).reduce((acc, f) => acc + (f.size || 0), 0),
+                        )}
+                        )
+                      </span>
+                    </div>
+                  </div>
+                  {(data?.files || []).length === 0 ? (
+                    <p className="rounded-xl border border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-800">
+                      No uploaded media files stored in vault.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                      {(data?.files || []).map((f) => {
+                        const owner = usersByUid[f.ownerUid];
+                        const isImage = f.mimeType.startsWith('image/');
+                        return (
+                          <div
+                            key={f.id}
+                            className="flex flex-wrap items-center justify-between gap-3 p-3.5"
+                          >
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                              {isImage ? (
+                                <img
+                                  src={f.url}
+                                  alt={f.originalName}
+                                  className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700"
+                                />
+                              ) : (
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-900">
+                                  <FileText className="h-5 w-5" />
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                  {f.originalName}
+                                </p>
+                                <p className="mt-0.5 truncate font-mono text-[11px] text-slate-500 tabular-nums">
+                                  {formatBytes(f.size)} · {f.mimeType} · Owner:{' '}
+                                  {owner ? owner.nickname : f.ownerUid}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <a
+                                href={f.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                <span>Open</span>
+                              </a>
+                              <button
+                                type="button"
+                                disabled={deletingFileId === f.id}
+                                onClick={() => handleAdminDeleteFile(f.id, f.originalName)}
+                                aria-label={`Delete file ${f.originalName}`}
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>
+                                  {deletingFileId === f.id ? 'Deleting...' : 'Delete'}
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {tab === 'send' && (
                 <form
                   onSubmit={handleSendAsSubmit}
