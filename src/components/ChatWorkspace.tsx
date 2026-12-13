@@ -84,6 +84,7 @@ import {
   registerWebPushSubscription,
   showBrowserNotification,
 } from '../services/notifications';
+import { PWAInstallButton } from './PWAInstallButton';
 import { subscribeSupabaseRealtime } from '../services/realtimeSupabase';
 import {
   answerRelayCall,
@@ -735,7 +736,10 @@ export function ChatWorkspace({
             if (!isMuted && settings.notificationsEnabled) {
               if (settings.notificationSound) playNotificationChime();
               if (settings.desktopNotifications) {
-                showBrowserNotification('New Message on Relay', payload.message.text || 'Attachment');
+                showBrowserNotification(
+                  'New Message on Binary Messenger',
+                  payload.message.text || 'Attachment',
+                );
               }
             }
             if (
@@ -2970,12 +2974,12 @@ export function ChatWorkspace({
         >
           <div className="flex flex-col items-center gap-2">
             <div
-              title="Relay"
+              title="Binary Messenger"
               className="mb-1 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full shadow-xs ring-1 ring-black/10 dark:ring-white/15"
             >
               <img
-                src="/assets/aistudio/icon_432f4494.png"
-                alt="Relay icon"
+                src="/pwa-192x192.png"
+                alt="Binary Messenger icon"
                 className="h-full w-full scale-[1.06] rounded-full object-cover"
               />
             </div>
@@ -3125,6 +3129,7 @@ export function ChatWorkspace({
                 <ShieldAlert className="h-5 w-5" />
               </button>
             )}
+            <PWAInstallButton variant="icon" />
             <button
               type="button"
               onClick={() => setSettingsModalOpen(true)}
@@ -3730,7 +3735,7 @@ export function ChatWorkspace({
                     // Real Display Name first in DM rows (never hidden behind username/code)
                     const title = conv.isGroup
                       ? conv.groupName || 'Group Chat'
-                      : getDisplayName(peer, 'Relay User');
+                      : getDisplayName(peer, 'Binary Messenger User');
 
                     const profileSubtitle = conv.isGroup
                       ? `${conv.participantIds.length} members`
@@ -3960,13 +3965,13 @@ export function ChatWorkspace({
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
               <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full shadow-md ring-4 ring-[#008069]/15 dark:ring-[#00a884]/20">
                 <img
-                  src="/assets/aistudio/icon_432f4494.png"
-                  alt="Relay app icon"
+                  src="/pwa-192x192.png"
+                  alt="Binary Messenger app icon"
                   className="h-full w-full scale-[1.06] rounded-full object-cover"
                 />
               </div>
               <h2 className="mt-4 font-display text-2xl font-semibold text-slate-900 dark:text-slate-100">
-                Relay Web Messenger
+                Binary Messenger
               </h2>
               <p className="mt-2 max-w-md text-sm text-slate-600 dark:text-slate-400">
                 Your 10-digit code is{' '}
@@ -4026,7 +4031,7 @@ export function ChatWorkspace({
                         name={
                           selectedConv.isGroup
                             ? selectedConv.groupName || 'Group'
-                            : selectedPeer?.nickname || 'Relay User'
+                            : selectedPeer?.nickname || 'Binary Messenger User'
                         }
                         size="md"
                       />
@@ -4039,7 +4044,7 @@ export function ChatWorkspace({
                         <h2 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {selectedConv.isGroup
                             ? selectedConv.groupName
-                            : getDisplayName(selectedPeer, 'Relay User')}
+                            : getDisplayName(selectedPeer, 'Binary Messenger User')}
                         </h2>
                         {!selectedConv.isGroup && selectedPeer?.businessProfile?.enabled && (
                           <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-[#d9fdd3] px-1.5 py-0.5 text-[10px] font-semibold text-[#008069] dark:bg-[#005c4b] dark:text-[#d9fdd3]">
@@ -4316,12 +4321,12 @@ export function ChatWorkspace({
                     >
                       <Avatar
                         src={selectedPeer?.avatarUrl}
-                        name={selectedPeer?.nickname || 'Relay User'}
+                        name={selectedPeer?.nickname || 'Binary Messenger User'}
                         size="xl"
                       />
                     </button>
                     <h3 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-                      {getDisplayName(selectedPeer, 'Relay User')}
+                      {getDisplayName(selectedPeer, 'Binary Messenger User')}
                     </h3>
                     {selectedPeer?.uniqueCode && (
                       <p className="mt-0.5 font-mono text-xs text-[#008069] tabular-nums dark:text-[#00a884]">
@@ -4582,7 +4587,7 @@ export function ChatWorkspace({
                                         fileUrl={msg.fileUrl}
                                         isOwn={isOwn}
                                         caption={msg.text || undefined}
-                                        senderName={isOwn ? 'You' : senderPeer?.nickname || 'Relay User'}
+                                        senderName={isOwn ? 'You' : senderPeer?.nickname || 'Binary Messenger User'}
                                         senderAvatar={isOwn ? profile.avatarUrl : senderPeer?.avatarUrl}
                                         timestamp={formatMessageTime(msg.createdAt)}
                                         onOpenViewer={() => setMediaViewerMsgId(msg.id)}
@@ -5978,7 +5983,7 @@ export function ChatWorkspace({
           activeAlbumMsg
             ? activeAlbumMsg.senderId === profile.uid
               ? 'You'
-              : peerProfiles[activeAlbumMsg.senderId]?.nickname || 'Relay User'
+              : peerProfiles[activeAlbumMsg.senderId]?.nickname || 'Binary Messenger User'
             : ''
         }
         timestamp={activeAlbumMsg ? formatMessageTime(activeAlbumMsg.createdAt) : ''}

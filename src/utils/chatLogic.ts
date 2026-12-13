@@ -689,7 +689,7 @@ export interface DisplayNameCandidate {
  */
 export function getDisplayName(
   person: DisplayNameCandidate | null | undefined,
-  fallback = 'Relay User',
+  fallback = 'Binary Messenger User',
 ): string {
   if (!person) return fallback;
   const nick = (person.nickname || '').trim();

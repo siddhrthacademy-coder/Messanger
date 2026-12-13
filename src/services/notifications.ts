@@ -37,7 +37,7 @@ export function showBrowserNotification(title: string, body: string): void {
   try {
     new Notification(title, {
       body,
-      icon: '/assets/aistudio/icon_432f4494.png',
+      icon: '/pwa-192x192.png',
     });
   } catch {
     // Ignore browser notification errors
@@ -63,7 +63,9 @@ export async function registerWebPushSubscription(): Promise<string | null> {
     const user = sessionData.session?.user;
     if (!user) return null;
 
-    const reg = await navigator.serviceWorker.register('/sw.js');
+    const reg =
+      (await navigator.serviceWorker.getRegistration('/')) ||
+      (await navigator.serviceWorker.register('/sw.js'));
     if (!reg.pushManager) return null;
 
     const existing = await reg.pushManager.getSubscription();

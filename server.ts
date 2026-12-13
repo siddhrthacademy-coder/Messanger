@@ -37,6 +37,11 @@ import {
   sweepExpiredPresenceMap,
   type PresenceRecordLike,
 } from './src/utils/presenceLogic.ts';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  resolvePublicBaseUrl,
+} from './src/utils/seoLogic.ts';
 import type { BusinessAutomationSettings, BusinessProfile } from './src/types/chat.ts';
 
 const UPLOAD_DIR = path.resolve(process.cwd(), 'storage_uploads');
@@ -783,7 +788,7 @@ async function ensureRelayProfileByUid(uid: string): Promise<RelayProfile | null
     const uniqueCode = normalizeCodeInput(String(rawCode || '')) || generateAtomicUniqueCode(uid);
     const hydrated: RelayProfile = {
       uid: String(row.uid),
-      nickname: String(row.nickname || 'Relay User'),
+      nickname: String(row.nickname || 'Binary Messenger User'),
       ...(row.username ? { username: String(row.username) } : {}),
       avatarUrl: sanitizeAvatarUrl(row.avatar_url),
       uniqueCode,
@@ -1200,7 +1205,7 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(`<!doctype html>
 <html>
-  <head><meta charset="utf-8" /><title>Relay Auth Callback</title></head>
+  <head><meta charset="utf-8" /><title>Binary Messenger Auth Callback</title></head>
   <body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0f172a;color:#f8fafc;">
     <p>Completing Google sign-in...</p>
     <script>
@@ -1633,7 +1638,7 @@ async function startServer() {
       return;
     }
 
-    const nickname = sanitizeText(req.body?.nickname, 32) || existing?.nickname || 'Relay User';
+    const nickname = sanitizeText(req.body?.nickname, 32) || existing?.nickname || 'Binary Messenger User';
     const username = normalizeUsernameServer(req.body?.username || existing?.username);
     const incomingAvatar = sanitizeAvatarUrl(req.body?.avatarUrl);
     const existingAvatar = sanitizeAvatarUrl(existing?.avatarUrl);
@@ -1947,7 +1952,7 @@ async function startServer() {
           const candidate: SearchableDirectoryItem = {
             code: rCode || existingLocal?.code || '',
             uid: rUid,
-            nickname: String(row.nickname || existingLocal?.nickname || 'Relay User'),
+            nickname: String(row.nickname || existingLocal?.nickname || 'Binary Messenger User'),
             ...(row.username
               ? { username: String(row.username) }
               : existingLocal?.username
@@ -3370,7 +3375,7 @@ async function startServer() {
           const fallbackNow = new Date().toISOString();
           prof = {
             uid: String(sbProf.uid),
-            nickname: String(sbProf.nickname || authCtx.email.split('@')[0] || 'Relay User'),
+            nickname: String(sbProf.nickname || authCtx.email.split('@')[0] || 'Binary Messenger User'),
             ...(sbProf.username ? { username: String(sbProf.username) } : {}),
             avatarUrl: sanitizeAvatarUrl(sbProf.avatar_url),
             uniqueCode:
@@ -3392,7 +3397,7 @@ async function startServer() {
       const code = generateAtomicUniqueCode(authCtx.uid);
       prof = {
         uid: authCtx.uid,
-        nickname: (authCtx.email.split('@')[0] || 'Relay User').slice(0, 32),
+        nickname: (authCtx.email.split('@')[0] || 'Binary Messenger User').slice(0, 32),
         avatarUrl: '',
         uniqueCode: code,
         privacy: 'public',
@@ -4354,11 +4359,11 @@ async function startServer() {
       delete relayDbState.pendingCodeReservations[adminCode];
       senderProfile = {
         uid: authCtx.uid,
-        nickname: 'Relay Admin',
-        avatarUrl: '/assets/aistudio/icon_432f4494.png',
+        nickname: 'Binary Messenger Admin',
+        avatarUrl: '/pwa-192x192.png',
         uniqueCode: adminCode,
         privacy: 'public',
-        bio: 'Official Relay Administrator',
+        bio: 'Official Binary Messenger Administrator',
         isGuest: false,
         createdAt: nowIso,
         updatedAt: nowIso,
@@ -4645,6 +4650,36 @@ async function startServer() {
     res.json({ deleted: true, id: fileId });
   });
 
+  app.get('/robots.txt', (req, res) => {
+    const baseUrl = resolvePublicBaseUrl({
+      appUrl: process.env.APP_URL,
+      forwardedProto: Array.isArray(req.headers['x-forwarded-proto'])
+        ? req.headers['x-forwarded-proto'][0]
+        : req.headers['x-forwarded-proto'],
+      forwardedHost: Array.isArray(req.headers['x-forwarded-host'])
+        ? req.headers['x-forwarded-host'][0]
+        : req.headers['x-forwarded-host'],
+      host: req.headers.host,
+    });
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('text/plain; charset=utf-8').send(buildRobotsTxt(baseUrl));
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const baseUrl = resolvePublicBaseUrl({
+      appUrl: process.env.APP_URL,
+      forwardedProto: Array.isArray(req.headers['x-forwarded-proto'])
+        ? req.headers['x-forwarded-proto'][0]
+        : req.headers['x-forwarded-proto'],
+      forwardedHost: Array.isArray(req.headers['x-forwarded-host'])
+        ? req.headers['x-forwarded-host'][0]
+        : req.headers['x-forwarded-host'],
+      host: req.headers.host,
+    });
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('application/xml; charset=utf-8').send(buildSitemapXml(baseUrl));
+  });
+
   app.get('/google8b4b5e2da84a6f16.html', (_req, res) => {
     const verificationFile = path.resolve(process.cwd(), 'public', 'google8b4b5e2da84a6f16.html');
     if (fs.existsSync(verificationFile)) {
@@ -4669,7 +4704,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Relay server running on http://0.0.0.0:${PORT}`);
+    console.log(`Binary Messenger server running on http://0.0.0.0:${PORT}`);
   });
 }
 

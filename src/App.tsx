@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { ChatWorkspace } from './components/ChatWorkspace';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { SignInScreen } from './components/SignInScreen';
 import { WhatsAppSplashScreen } from './components/WhatsAppSplashScreen';
@@ -40,6 +41,7 @@ import {
 } from './services/relayApi';
 import type { RelayBootstrapData } from './services/relayApi';
 import type { UserProfile, UserSettings } from './types/chat';
+import { buildCanonicalUrl } from './utils/seoLogic';
 
 function RelayAppContent() {
   const params = new URLSearchParams(window.location.search);
@@ -73,7 +75,7 @@ function RelayAppContent() {
   const [loadingProfile, setLoadingProfile] = useState(!isDemoMode);
   const [bootstrappingChats, setBootstrappingChats] = useState(false);
   const [splashProgress, setSplashProgress] = useState(18);
-  const [splashStage, setSplashStage] = useState('Connecting to Relay...');
+  const [splashStage, setSplashStage] = useState('Connecting to Binary Messenger...');
   const [authError, setAuthError] = useState<string | null>(null);
   const [autoOpenAdminPanel, setAutoOpenAdminPanel] = useState<boolean>(() =>
     Boolean(loadEmailSession()?.openAdminPanel),
@@ -98,6 +100,23 @@ function RelayAppContent() {
       // Ignore storage errors
     }
   }, [darkMode]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const canonicalUrl = buildCanonicalUrl(window.location.origin, window.location.pathname);
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
+
+    const ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrlMeta) {
+      ogUrlMeta.setAttribute('content', canonicalUrl);
+    }
+  }, []);
 
   useEffect(() => {
     if (isDemoMode) return;
@@ -355,7 +374,9 @@ function RelayAppContent() {
     setBootstrappingChats(true);
     setSplashProgress(35);
     setSplashStage(
-      authParams.mode === 'signup' ? 'Creating your email account...' : 'Logging into Relay...',
+      authParams.mode === 'signup'
+        ? 'Creating your email account...'
+        : 'Logging into Binary Messenger...',
     );
     try {
       const session =
@@ -628,6 +649,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <RelayAppContent />
+      <OfflineIndicator />
     </ErrorBoundary>
   );
 }

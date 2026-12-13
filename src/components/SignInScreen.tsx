@@ -18,6 +18,7 @@ import {
   Video,
 } from 'lucide-react';
 import { AVATAR_PRESETS, SIGNIN_BACKDROP_URL } from '../data/demoSeed';
+import { PWAInstallButton } from './PWAInstallButton';
 import type { PrivacyMode } from '../utils/chatLogic';
 import {
   isValidEmailFormat,
@@ -254,13 +255,13 @@ export function SignInScreen({
           <a href="#top" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-xs ring-1 ring-black/10 dark:ring-white/15">
               <img
-                src="/assets/aistudio/icon_432f4494.png"
-                alt="Relay app icon"
+                src="/pwa-192x192.png"
+                alt="Binary Messenger app icon"
                 className="h-full w-full scale-[1.06] rounded-full object-cover"
               />
             </span>
             <span className="font-display text-xl font-bold tracking-tight text-[#111B21] dark:text-white">
-              Relay
+              Binary Messenger
             </span>
           </a>
 
@@ -277,6 +278,9 @@ export function SignInScreen({
             <a href="#calls" className="transition-colors hover:text-[#111B21] dark:hover:text-white">
               Calls &amp; Status
             </a>
+            <a href="#faq" className="transition-colors hover:text-[#111B21] dark:hover:text-white">
+              FAQ
+            </a>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2.5">
@@ -288,6 +292,7 @@ export function SignInScreen({
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
+            <PWAInstallButton variant="header" />
             <button
               type="button"
               onClick={handleOpenGuest}
@@ -313,7 +318,7 @@ export function SignInScreen({
         <section className="relative overflow-hidden rounded-[28px] bg-[#111B21] text-white shadow-xl">
           <img
             src={SIGNIN_BACKDROP_URL}
-            alt="People messaging privately on Relay"
+            alt="People messaging privately on Binary Messenger"
             className="absolute inset-0 h-full w-full object-cover opacity-55"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#111B21]/92 via-[#111B21]/72 to-[#111B21]/45" />
@@ -324,7 +329,7 @@ export function SignInScreen({
                 Message privately
               </h1>
               <p className="mt-5 max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">
-                Simple, reliable, private messaging, 24-hour status updates, and HD audio &amp; video calling. Find anyone instantly by @username or 10-digit code.
+                Simple, reliable, private messaging, 24-hour status updates, and HD audio &amp; video calling. Connect instantly via @username or your unique 10-digit code.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -428,7 +433,7 @@ export function SignInScreen({
               {/* Outgoing Read Receipt Bubble */}
               <div className="ml-auto max-w-sm rounded-2xl rounded-tr-xs bg-[#D9FDD3] px-4 py-3 text-[#111B21] shadow-lg">
                 <p className="text-sm leading-snug">
-                  Got it! Let&apos;s jump on an HD video call — Metered TURN relay is connected.
+                  Got it! Let&apos;s jump on a crystal-clear HD video call — end-to-end encrypted &amp; ready.
                 </p>
                 <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-600">
                   <span>09:44</span>
@@ -453,7 +458,7 @@ export function SignInScreen({
                   {emailAuthMode === 'login' ? 'Log in with Email' : 'Create Email Account'}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Use your email &amp; password to sign in or create a permanent Relay profile.
+                  Use your email &amp; password to sign in or create a permanent Binary Messenger profile.
                 </p>
               </div>
               <div className="inline-flex rounded-xl border border-slate-200 bg-[#FCF5EB]/70 p-1 dark:border-slate-700 dark:bg-[#111B21]">
@@ -792,7 +797,7 @@ export function SignInScreen({
                   HD Calls &amp; 24h Status Updates
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                  WebRTC audio &amp; video calls backed by Metered TURN relay plus multi-photo &amp; music status updates.
+                  Crystal-clear WebRTC audio &amp; video calls plus multi-photo &amp; music status updates.
                 </p>
               </div>
 
@@ -811,19 +816,72 @@ export function SignInScreen({
           </div>
         </section>
 
+        {/* Frequently Asked Questions (matches Schema.org FAQPage) */}
+        <section id="faq" aria-labelledby="faq-heading" className="mt-14">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-semibold tracking-wider text-[#008069] uppercase dark:text-[#25D366]">
+              Frequently Asked Questions
+            </p>
+            <h2
+              id="faq-heading"
+              className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#111B21] sm:text-3xl dark:text-white"
+            >
+              Everything you need in a modern web messenger
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <article className="rounded-2xl border border-[#111B21]/10 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-[#202C33]">
+              <h3 className="font-display text-base font-semibold text-[#111B21] dark:text-white">
+                What makes Binary Messenger a fast WhatsApp-style web messenger?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Binary Messenger works directly in your browser or as an installable app on phone and desktop with instant chats, group conversations, multi-photo album grids, voice notes, read receipts, and 24-hour status updates with background music.
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-[#111B21]/10 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-[#202C33]">
+              <h3 className="font-display text-base font-semibold text-[#111B21] dark:text-white">
+                How do 10-digit IDs and live profile search work?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Every Binary Messenger profile gets a permanent 10-digit code and optional @username. Anyone can search your code or handle to see your real profile and send a message or chat request.
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-[#111B21]/10 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-[#202C33]">
+              <h3 className="font-display text-base font-semibold text-[#111B21] dark:text-white">
+                Does Binary Messenger support HD audio and video calls?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Yes. Binary Messenger includes peer-to-peer WebRTC voice and video calling with TURN support, ringback tones, and selectable or custom call ringtones.
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-[#111B21]/10 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-[#202C33]">
+              <h3 className="font-display text-base font-semibold text-[#111B21] dark:text-white">
+                Can I use Binary Messenger as a business messenger?
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Yes. You can switch on Business Mode in Settings to configure business hours, greeting and away auto-replies, quick reply shortcuts, chat labels, and a product catalog.
+              </p>
+            </article>
+          </div>
+        </section>
+
         {/* Compact Footer */}
         <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#111B21]/10 pt-8 text-xs text-slate-600 dark:border-white/10 dark:text-slate-400">
           <div className="flex items-center gap-2 font-semibold text-[#111B21] dark:text-white">
             <span className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full">
               <img
-                src="/assets/aistudio/icon_432f4494.png"
-                alt="Relay app icon"
+                src="/pwa-192x192.png"
+                alt="Binary Messenger logo"
                 className="h-full w-full scale-[1.06] rounded-full object-cover"
               />
             </span>
-            <span>Relay Messaging · Built for instant private connections</span>
+            <span>Binary Messenger · Free Private Chat, Status &amp; Calls</span>
           </div>
-          <p>Protected 10-digit codes · Real-time presence · End-to-end relay calls</p>
+          <p>Protected 10-digit codes · Real-time presence · WebRTC HD calls</p>
         </footer>
       </main>
     </div>

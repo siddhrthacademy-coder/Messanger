@@ -429,7 +429,7 @@ export function AdminPanelModal({
       await adminCreateAnnouncement({ title: annTitle.trim(), message: annMessage.trim() });
       setAnnTitle('');
       setAnnMessage('');
-      setNotice('Announcement published across active Relay workspaces.');
+      setNotice('Announcement published across active Binary Messenger workspaces.');
       await loadOverview();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to publish announcement.');
@@ -643,7 +643,7 @@ export function AdminPanelModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isFullscreenChats ? 'Relay Chat View' : 'Admin moderation console'}
+      aria-label={isFullscreenChats ? 'Binary Messenger Chat View' : 'Admin moderation console'}
       className={`fixed inset-0 z-50 flex items-center justify-center ${
         isFullscreenChats
           ? 'bg-slate-950 p-0'
@@ -1885,7 +1885,7 @@ export function AdminPanelModal({
                                       {p.nickname}
                                     </option>
                                   ))}
-                                  <option value={currentUid}>Relay Admin</option>
+                                  <option value={currentUid}>Binary Messenger Admin</option>
                                 </select>
                               </div>
 
@@ -2471,7 +2471,7 @@ export function AdminPanelModal({
                       maxLength={600}
                       value={annMessage}
                       onChange={(e) => setAnnMessage(e.target.value)}
-                      placeholder="Message visible across active Relay workspaces..."
+                      placeholder="Message visible across active Binary Messenger workspaces..."
                       className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-slate-950"
                     />
                     <button

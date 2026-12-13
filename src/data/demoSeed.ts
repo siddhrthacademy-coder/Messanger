@@ -141,7 +141,7 @@ export const DEMO_CONVERSATIONS: Conversation[] = [
   {
     conversationId: 'demo_group_design',
     isGroup: true,
-    groupName: 'Relay Design & Core',
+    groupName: 'Binary Messenger Core',
     groupDescription: 'Product sprint room and media reviews',
     groupAvatar: avatarPresetThree,
     groupAdminIds: ['demo_user_01'],
@@ -178,7 +178,7 @@ export const DEMO_MESSAGES: Record<string, ChatMessage[]> = {
       id: 'm1',
       senderId: 'peer_ananya',
       type: 'text',
-      text: 'Hey Rohan! **Welcome to Relay** — try `**bold**`, `*italic*`, `~~strike~~`, or fenced code blocks.\n\n> All file types and WebRTC audio/video calls work right from the header.',
+      text: 'Hey Rohan! **Welcome to Binary Messenger** — try `**bold**`, `*italic*`, `~~strike~~`, or fenced code blocks.\n\n> All file types and WebRTC audio/video calls work right from the header.',
       reactions: { '🔥': ['demo_user_01'] },
       readBy: ['demo_user_01', 'peer_ananya'],
       deliveredTo: ['demo_user_01', 'peer_ananya'],

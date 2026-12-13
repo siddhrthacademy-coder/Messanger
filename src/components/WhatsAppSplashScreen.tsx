@@ -21,8 +21,8 @@ export function WhatsAppSplashScreen({
       <div className="flex min-h-screen items-center justify-center px-6 md:hidden">
         <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full shadow-lg ring-4 ring-[#008069]/15 dark:ring-[#25d366]/20">
           <img
-            src="/assets/aistudio/icon_432f4494.png"
-            alt="Relay app icon"
+            src="/pwa-192x192.png"
+            alt="Binary Messenger app icon"
             className="h-full w-full scale-[1.06] rounded-full object-cover"
           />
         </div>
@@ -35,14 +35,14 @@ export function WhatsAppSplashScreen({
         <div className="flex w-full max-w-xs flex-col items-center text-center">
           <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full shadow-md ring-4 ring-[#008069]/15 dark:ring-[#25d366]/20">
             <img
-              src="/assets/aistudio/icon_432f4494.png"
-              alt="Relay app icon"
+              src="/pwa-192x192.png"
+              alt="Binary Messenger app icon"
               className="h-full w-full scale-[1.06] rounded-full object-cover"
             />
           </div>
 
           <h1 className="mt-6 font-display text-xl font-semibold tracking-tight text-[#111b21] dark:text-white">
-            Relay Web
+            Binary Messenger
           </h1>
 
           <div

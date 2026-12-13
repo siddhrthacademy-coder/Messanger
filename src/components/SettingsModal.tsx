@@ -42,6 +42,7 @@ import type {
   VisibilityScope,
 } from '../types/chat';
 import { AVATAR_PRESETS } from '../data/demoSeed';
+import { PWAInstallButton } from './PWAInstallButton';
 import {
   BUSINESS_CATEGORIES,
   defaultBusinessAutomation,
@@ -545,7 +546,7 @@ export function SettingsModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Relay settings"
+      aria-label="Binary Messenger settings"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     >
       <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
@@ -555,7 +556,7 @@ export function SettingsModal({
               Settings
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {email} {profile.isGuest ? '· Guest Account' : '· Relay Account'}
+              {email} {profile.isGuest ? '· Guest Account' : '· Binary Messenger Account'}
             </p>
           </div>
           <button
@@ -817,7 +818,7 @@ export function SettingsModal({
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Relay Business Account
+                        Binary Messenger Business Account
                       </p>
                       {businessProfile.verified && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -1330,7 +1331,7 @@ export function SettingsModal({
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        Relay Business Account
+                        Binary Messenger Business Account
                       </p>
                       {businessProfile.verified && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -1936,6 +1937,8 @@ export function SettingsModal({
                   ))}
                 </div>
               </div>
+
+              <PWAInstallButton variant="card" />
             </div>
           )}
 
@@ -1991,7 +1994,7 @@ export function SettingsModal({
                     Desktop Browser Notifications
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Show native OS alerts when Relay is in the background.
+                    Show native OS alerts when Binary Messenger is in the background.
                   </p>
                 </div>
                 <button

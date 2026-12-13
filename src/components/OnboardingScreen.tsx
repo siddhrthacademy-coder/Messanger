@@ -205,7 +205,7 @@ export function OnboardingScreen({
               Account Setup · {email}
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              Configure your Relay identity
+              Configure your Binary Messenger identity
             </h1>
           </div>
           <button
@@ -428,7 +428,7 @@ export function OnboardingScreen({
               <div className="space-y-3 border-t border-slate-200 px-4 py-3.5 dark:border-slate-800">
                 <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Enable Relay Business Profile
+                    Enable Binary Messenger Business Profile
                   </span>
                   <input
                     type="checkbox"
@@ -552,7 +552,7 @@ export function OnboardingScreen({
               <div className="space-y-3 border-t border-slate-200 px-4 py-3.5 dark:border-slate-800">
                 <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900">
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Enable Relay Business Profile
+                    Enable Binary Messenger Business Profile
                   </span>
                   <input
                     type="checkbox"
@@ -662,7 +662,7 @@ export function OnboardingScreen({
               disabled={submitting || uploadingAvatar || loadingCode}
               className="inline-flex h-11 items-center justify-center rounded-xl bg-teal-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60 whitespace-nowrap shrink-0"
             >
-              {submitting ? 'Creating Profile...' : 'Continue to Relay'}
+              {submitting ? 'Creating Profile...' : 'Continue to Binary Messenger'}
             </button>
           </div>
         </form>

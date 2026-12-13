@@ -250,7 +250,7 @@ export function PeerProfileModal({
               About &amp; Bio
             </p>
             <p className="mt-0.5 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-              {peer.bio?.trim() || 'Hey there! Using Relay Messenger.'}
+              {peer.bio?.trim() || 'Hey there! Using Binary Messenger.'}
             </p>
           </div>
 

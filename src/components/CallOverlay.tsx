@@ -164,7 +164,7 @@ export function CallOverlay({
   };
 
   const displayPeer = demoCall?.peer || peerProfile;
-  const peerName = displayPeer?.nickname || 'Relay User';
+  const peerName = displayPeer?.nickname || 'Binary Messenger User';
 
   if (isIncomingRinging) {
     return (

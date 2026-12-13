@@ -29,7 +29,7 @@ export const BUILTIN_RINGTONES: BuiltinRingtonePreset[] = [
   {
     id: 'relay_marimba',
     presetId: 'relay_marimba',
-    title: 'Relay Marimba',
+    title: 'Binary Marimba',
     description: 'Crisp warm marimba arpeggio melody',
     waveform: 'sine',
     cycleMs: 2500,

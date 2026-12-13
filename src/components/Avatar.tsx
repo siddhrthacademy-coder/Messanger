@@ -16,7 +16,7 @@ const SIZE_CLASSES: Record<NonNullable<AvatarProps['size']>, string> = {
 };
 
 export function getFallbackAvatarUrl(seed: string): string {
-  const clean = (seed || 'Relay').trim();
+  const clean = (seed || 'Binary Messenger').trim();
   let hash = 0;
   for (let i = 0; i < clean.length; i += 1) {
     hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;

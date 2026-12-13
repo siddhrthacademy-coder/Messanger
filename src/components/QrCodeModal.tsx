@@ -138,12 +138,12 @@ export function QrCodeModal({
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const decoded = jsQR(imgData.data, imgData.width, imgData.height);
         if (!decoded?.data) {
-          setScanError('No valid Relay QR code detected in that image.');
+          setScanError('No valid Binary Messenger QR code detected in that image.');
           return;
         }
         const parsed = parseQrPayload(decoded.data);
         if (!parsed) {
-          setScanError('QR code did not contain a valid 10-digit Relay user code.');
+          setScanError('QR code did not contain a valid 10-digit Binary Messenger user code.');
           return;
         }
         onScannedCode(parsed);
@@ -249,7 +249,7 @@ export function QrCodeModal({
                 <div className="flex h-48 flex-col items-center justify-center p-6 text-center text-slate-300">
                   <Camera className="h-8 w-8 text-teal-400" />
                   <p className="mt-2 text-xs text-slate-400">
-                    Scan another user&apos;s Relay QR code via camera or upload a QR image.
+                    Scan another user&apos;s Binary Messenger QR code via camera or upload a QR image.
                   </p>
                 </div>
               )}

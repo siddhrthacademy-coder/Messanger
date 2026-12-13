@@ -188,11 +188,11 @@ export function ChatInfoPanel({
             <div className="flex flex-col items-center text-center">
               <Avatar
                 src={isGroup ? conversation.groupAvatar : peer?.avatarUrl}
-                name={isGroup ? conversation.groupName || 'Group' : peer?.nickname || 'Relay User'}
+                name={isGroup ? conversation.groupName || 'Group' : peer?.nickname || 'Binary Messenger User'}
                 size="xl"
               />
               <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-slate-100">
-                {isGroup ? conversation.groupName : peer?.nickname || 'Relay User'}
+                {isGroup ? conversation.groupName : peer?.nickname || 'Binary Messenger User'}
               </h3>
               {!isGroup && peer?.uniqueCode && (
                 <p className="mt-0.5 font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">

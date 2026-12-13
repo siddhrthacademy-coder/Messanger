@@ -125,7 +125,7 @@ export function resolveAdminConversationHeader(
     };
   }
 
-  const peerName = getDisplayName(peer, 'Relay User');
+  const peerName = getDisplayName(peer, 'Binary Messenger User');
   const subtitle = isViewingSingleUser
     ? peer.uniqueCode
       ? formatCodeSpaced(peer.uniqueCode)

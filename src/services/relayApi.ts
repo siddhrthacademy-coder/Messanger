@@ -150,7 +150,7 @@ export async function searchDirectoryUsers(
             supabaseUsers.push({
               code: String(row.code || ''),
               uid: String(row.uid || ''),
-              nickname: String(row.nickname || 'Relay User'),
+              nickname: String(row.nickname || 'Binary Messenger User'),
               ...(row.username ? { username: String(row.username) } : {}),
               avatarUrl: String(row.avatar_url || ''),
               privacy: row.privacy === 'private' ? 'private' : 'public',
@@ -164,7 +164,7 @@ export async function searchDirectoryUsers(
             supabaseUsers.push({
               code: String(row.unique_code || ''),
               uid: String(row.uid || ''),
-              nickname: String(row.nickname || 'Relay User'),
+              nickname: String(row.nickname || 'Binary Messenger User'),
               ...(row.username ? { username: String(row.username) } : {}),
               avatarUrl: String(row.avatar_url || ''),
               privacy: row.privacy === 'private' ? 'private' : 'public',
