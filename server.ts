@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import multer from 'multer';
-import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
 import {
   ADMIN_OWNER_EMAIL,
@@ -4650,7 +4649,7 @@ async function startServer() {
     res.json({ deleted: true, id: fileId });
   });
 
-  app.get('/robots.txt', (req, res) => {
+  app.get(['/robots.txt', '//robots.txt', '/robots.txt/'], (req, res) => {
     const baseUrl = resolvePublicBaseUrl({
       appUrl: process.env.APP_URL,
       forwardedProto: Array.isArray(req.headers['x-forwarded-proto'])
@@ -4662,10 +4661,12 @@ async function startServer() {
       host: req.headers.host,
     });
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.type('text/plain; charset=utf-8').send(buildRobotsTxt(baseUrl));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.status(200).send(buildRobotsTxt(baseUrl));
   });
 
-  app.get('/sitemap.xml', (req, res) => {
+  app.get(['/sitemap.xml', '//sitemap.xml', '/sitemap.xml/'], (req, res) => {
     const baseUrl = resolvePublicBaseUrl({
       appUrl: process.env.APP_URL,
       forwardedProto: Array.isArray(req.headers['x-forwarded-proto'])
@@ -4677,7 +4678,9 @@ async function startServer() {
       host: req.headers.host,
     });
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.type('application/xml; charset=utf-8').send(buildSitemapXml(baseUrl));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.status(200).send(buildSitemapXml(baseUrl));
   });
 
   app.get('/google8b4b5e2da84a6f16.html', (_req, res) => {
@@ -4690,6 +4693,7 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
